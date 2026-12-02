@@ -1,0 +1,5350 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>МОНОПОЛІЯ UA · ОНЛАЙН (Новорічний Дерев'яний Стіл)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <style>
+    :root {
+      --wood-darkest: #1B0F08;
+      --wood-dark: #2B180D;
+      --wood-mid: #3F2415;
+      --wood-warm: #56321D;
+      --wood-border: #7A4B2A;
+      --brass-gold: #E5A93B;
+      --brass-dark: #B67812;
+      --pine-green: #184E36;
+      --pine-dark: #0F3524;
+      --berry-red: #B8332A;
+      --parchment: #F7F2E6;
+      --parchment-alt: #EDE4D0;
+      --parchment-border: #CBBBA0;
+      --ink-dark: #1E1610;
+      --ink-muted: #5E4E3E;
+      --shadow-sm: 0 3px 10px rgba(15, 8, 4, 0.25);
+      --shadow-md: 0 10px 26px rgba(12, 6, 3, 0.42);
+      --shadow-lg: 0 20px 48px rgba(10, 5, 2, 0.65);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --die-size: 58px;
+      --die-half: 29px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--wood-darkest);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    input, select, button {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= TOAST NOTIFICATIONS ================= */
+    .toast-stack {
+      position: fixed;
+      top: 58px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .toast-card {
+      background: #F7F2E6;
+      color: #1E1610;
+      border: 1.5px solid #CBBBA0;
+      border-left: 5px solid #184E36;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      animation: toastSlideIn 0.22s ease-out;
+    }
+
+    .toast-card.warn {
+      border-left-color: #D97706;
+    }
+
+    .toast-card.danger {
+      border-left-color: #B8332A;
+    }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ================= COZY WOODEN NEW YEAR LOBBY ================= */
+    #lobby-screen {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(245, 179, 66, 0.16) 0%, transparent 58%),
+        radial-gradient(circle at 15% 85%, rgba(24, 78, 54, 0.28) 0%, transparent 45%),
+        repeating-linear-gradient(
+          90deg,
+          #2B180D 0px,
+          #361F12 64px,
+          #24130A 66px,
+          #3E2415 138px,
+          #27150B 140px
+        ),
+        linear-gradient(180deg, #23130A 0%, #341E11 50%, #1C0F08 100%);
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.72);
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #lobby-screen > header,
+    #lobby-screen > main,
+    #lobby-screen > .reconnect-banner {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Warm Fairy Lights Garland Strip */
+    .fairy-lights-bar {
+      position: relative;
+      height: 14px;
+      width: 100%;
+      background: linear-gradient(180deg, #122B1E 0%, #1B1009 100%);
+      border-bottom: 1px solid rgba(229, 169, 59, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .fairy-bulb {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      animation: bulbGlow 2.8s infinite ease-in-out alternate;
+    }
+
+    .fairy-bulb:nth-child(4n+1) { background: #FBBF24; box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.75); animation-delay: 0s; }
+    .fairy-bulb:nth-child(4n+2) { background: #34D399; box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.65); animation-delay: 0.7s; }
+    .fairy-bulb:nth-child(4n+3) { background: #F87171; box-shadow: 0 0 8px 2px rgba(248, 113, 113, 0.65); animation-delay: 1.4s; }
+    .fairy-bulb:nth-child(4n+4) { background: #FDE68A; box-shadow: 0 0 9px 2px rgba(253, 230, 138, 0.8); animation-delay: 2.1s; }
+
+    @keyframes bulbGlow {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Carved Walnut Top Header */
+    .lobby-header {
+      background: linear-gradient(180deg, #2D1A0E 0%, #211209 100%);
+      border-bottom: 2px solid #6E4426;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #1C5C3F, #0F3725);
+      border: 2px solid var(--brass-gold);
+      color: #FDE68A;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-title-wrap h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #FDF8EE;
+      line-height: 1.1;
+    }
+
+    .brand-title-wrap span {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FBBF24;
+      letter-spacing: 0.9px;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #170C06;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1.5px solid #59351D;
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: #C7B299;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      color: #FDF8EE;
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(180deg, #1E6344 0%, #13442E 100%);
+      color: #FDE68A;
+      border: 1px solid rgba(229, 169, 59, 0.55);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #4B2C19 0%, #341D10 100%);
+      color: #F7EFE2;
+      border: 1.5px solid #7C4E2D;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-wood:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-wood:active {
+      transform: scale(0.97);
+    }
+
+    .btn-header {
+      background: #F7F2E6;
+      color: var(--ink-dark);
+      border: 1.5px solid #B8A484;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: #EDE4D0;
+    }
+
+    .btn-header:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #F6C153 0%, #D4901B 100%);
+      color: #1C130B;
+      border: 1.5px solid #9E660B;
+      border-radius: 10px;
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    .chip-stat-wood {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #190D06;
+      color: #FDE68A;
+      border: 1.5px solid #6B4226;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .xp-mini-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 78px;
+    }
+
+    .xp-mini-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      color: #D7C3A5;
+    }
+
+    .xp-mini-track {
+      height: 5px;
+      background: #3A2213;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .xp-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22C55E, #FBBF24);
+      border-radius: 99px;
+    }
+
+    .profile-pill-wood {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #4B2C19 0%, #311B0E 100%);
+      color: #FDF8EE;
+      border: 1.5px solid var(--brass-gold);
+      border-radius: 99px;
+      padding: 4px 12px 4px 5px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .profile-avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F59E0B, #B45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      border: 1px solid #FDE68A;
+    }
+
+    /* 120s Reconnect Banner */
+    .reconnect-banner {
+      width: min(1180px, calc(100% - 28px));
+      margin: 14px auto 0;
+      background: linear-gradient(135deg, #23140B 0%, #142B20 100%);
+      color: #FDF8EE;
+      border: 2px solid #F59E0B;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Main Lobby Shell */
+    .lobby-shell {
+      width: min(1180px, calc(100% - 28px));
+      margin: 16px auto 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero Wooden Tabletop Centerpiece */
+    .wooden-hero-board {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(24, 78, 54, 0.35) 0%, transparent 50%),
+        linear-gradient(135deg, #382012 0%, #26140A 55%, #1D2E24 100%);
+      border: 2.5px solid #8A5632;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-lg), inset 0 0 0 1.5px rgba(229, 169, 59, 0.25);
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .hero-season-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(24, 78, 54, 0.85);
+      color: #FDE68A;
+      border: 1px solid rgba(229, 169, 59, 0.55);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .hero-main-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      color: #FDF8EE;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero-subtitle {
+      font-size: 12.5px;
+      color: #DECBAE;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .hero-features-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .wood-feature-tag {
+      background: rgba(20, 11, 6, 0.65);
+      color: #F7EFE2;
+      border: 1px solid #6E4426;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hero-right-panel {
+      background: rgba(22, 12, 6, 0.72);
+      border: 1.5px solid #6E4426;
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .join-code-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .join-code-input {
+      flex: 1;
+      background: #F7F2E6;
+      color: var(--ink-dark);
+      border: 1.5px solid #B8A484;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 900;
+      font-size: 13px;
+      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 1.5px;
+    }
+
+    .festive-gift-strip {
+      background: linear-gradient(120deg, #164731 0%, #235E43 100%);
+      border: 1.5px solid rgba(229, 169, 59, 0.55);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #FDF8EE;
+    }
+
+    /* Lower Two-Column Wooden & Parchment Grid */
+    .lobby-columns-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .wooden-panel-card {
+      background: linear-gradient(180deg, #351E11 0%, #27150B 100%);
+      border: 2px solid #6E4426;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-md);
+      color: #FDF8EE;
+    }
+
+    .wooden-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 12.5px;
+      color: #FDE68A;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #59351D;
+    }
+
+    .parchment-quest-card {
+      background: var(--parchment);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--parchment-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .parchment-quest-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .quest-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .quest-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .quest-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .quest-progress {
+      flex: 1;
+      height: 6px;
+      background: #DDD2BC;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .quest-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #184E36, #22C55E);
+      border-radius: 99px;
+    }
+
+    .fireside-chat-box {
+      height: 162px;
+      overflow-y: auto;
+      background: var(--parchment);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--parchment-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .room-row-parchment {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--parchment);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--parchment-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .room-row-parchment:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      border: 1.5px solid #B8A484;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* ================= WOODEN TABLE & GAME SCREEN ================= */
+    #game-screen {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #3E2415 0px,
+          #4A2C1A 48px,
+          #351E11 50px,
+          #53321E 115px,
+          #3A2113 118px
+        ),
+        linear-gradient(180deg, #2D190E 0%, #482A19 50%, #27150B 100%);
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.72);
+    }
+
+    .game-topbar {
+      height: 46px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #2D1A0E 0%, #211209 100%);
+      color: #FDF8EE;
+      border-bottom: 2px solid #6E4426;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .game-topbar-left, .game-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-badge {
+      background: #184E36;
+      color: #FDE68A;
+      border: 1px solid rgba(229, 169, 59, 0.45);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+
+    .game-workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 235px 1fr;
+      gap: 10px;
+      padding: 8px 10px;
+    }
+
+    /* Left 5 Player Slots */
+    .players-sidebar {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-header-pill {
+      background: rgba(24, 16, 11, 0.88);
+      color: #FDE68A;
+      border: 1.5px solid rgba(229, 169, 59, 0.45);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .player-slots-list {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .player-slot-card {
+      background: #F7F2E6;
+      border: 2px solid #CBBBA0;
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .player-slot-card.active-turn {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .player-slot-card.bankrupt {
+      opacity: 0.52;
+      filter: grayscale(0.85);
+    }
+
+    .player-slot-empty {
+      background: rgba(20, 12, 8, 0.48);
+      border: 1.5px dashed rgba(229, 169, 59, 0.35);
+      border-radius: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(253, 230, 138, 0.65);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .slot-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .slot-identity {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .slot-token-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid #FFFFFF;
+    }
+
+    .slot-name {
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--ink-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-money {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 11.5px;
+      color: #15803D;
+    }
+
+    .slot-props-dots {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-height: 12px;
+    }
+
+    .prop-mini-chip {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .slot-action-btn {
+      width: 100%;
+      border: 1.5px solid #CBBBA0;
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .slot-action-btn.credit-btn {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+      border-color: #B45309;
+      color: #181C1A;
+    }
+
+    /* Right Full-Area Rectangular 13x9 Monopoly Board */
+    .board-stage {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #1F1610;
+      border: 3px solid #E5A93B;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 0 0 2px #3D2B1F;
+      overflow: hidden;
+    }
+
+    .monopoly-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.42fr repeat(11, 1fr) 1.42fr;
+      grid-template-rows: 1.42fr repeat(7, 1fr) 1.42fr;
+      gap: 2px;
+      padding: 2px;
+      background: #2C2119;
+    }
+
+    .board-tile {
+      position: relative;
+      background: #FFFFFF;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .board-tile:hover {
+      transform: scale(1.06);
+      z-index: 12;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .board-tile.corner-tile {
+      background: #F7F2E6;
+    }
+
+    .board-tile.casino-corner {
+      background: linear-gradient(145deg, #27272A, #18181B);
+      color: #FDE68A;
+    }
+
+    .board-tile.casino-corner .tile-title {
+      color: #FDE68A;
+    }
+
+    .tile-header-bar {
+      width: 100%;
+      height: 16px;
+      flex-shrink: 0;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .tile-stars-badge {
+      position: absolute;
+      top: 17px;
+      right: 3px;
+      font-size: 8px;
+      color: #D97706;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .tile-emblem-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      min-height: 0;
+    }
+
+    .tile-emblem-img {
+      width: clamp(32px, 3.6vw, 56px);
+      height: clamp(26px, 2.8vw, 42px);
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+    }
+
+    .tile-title {
+      width: 100%;
+      text-align: center;
+      font-size: clamp(7.5px, 0.72vw, 10px);
+      font-weight: 800;
+      color: #181C1A;
+      padding: 0 2px 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+    }
+
+    .tile-owner-stripe {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+    }
+
+    /* Center Warm Brown Blurred Arena (Cols 2..12, Rows 2..8) */
+    .center-arena {
+      grid-column: 2 / 13;
+      grid-row: 2 / 9;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(161, 114, 76, 0.42) 0%, transparent 52%),
+        radial-gradient(circle at 78% 72%, rgba(217, 155, 78, 0.28) 0%, transparent 50%),
+        linear-gradient(145deg, #4B3121 0%, #362216 52%, #26160D 100%);
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.65);
+    }
+
+    .center-arena::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background: rgba(34, 20, 12, 0.25);
+      pointer-events: none;
+    }
+
+    .center-arena > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .arena-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(26, 15, 9, 0.76);
+      border: 1.5px solid rgba(229, 169, 59, 0.36);
+      border-radius: 10px;
+      padding: 6px 12px;
+      color: #F7F4EC;
+    }
+
+    .arena-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .ua-flag-pill {
+      background: linear-gradient(180deg, #0057B7 50%, #FFD700 50%);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+    }
+
+    .turn-timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(54, 34, 22, 0.9);
+      border: 1px solid rgba(229, 169, 59, 0.45);
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    /* 3D Dice Stage */
+    .dice-stage-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .dice-arena-3d {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      perspective: 680px;
+    }
+
+    .dice-arena-3d.impact-shake {
+      animation: tableImpactShake 0.34s ease-out;
+    }
+
+    @keyframes tableImpactShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 4px); }
+      45% { transform: translate(4px, -3px); }
+      70% { transform: translate(-2px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .die-unit {
+      position: relative;
+      width: var(--die-size);
+      height: var(--die-size);
+      transform-style: preserve-3d;
+    }
+
+    .die-shadow {
+      position: absolute;
+      bottom: -8px;
+      left: 10%;
+      width: 80%;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      filter: blur(4px);
+      transition: all 0.3s ease;
+    }
+
+    .die-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .die-face {
+      position: absolute;
+      width: var(--die-size);
+      height: var(--die-size);
+      border-radius: 11px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #EAE4D5 100%);
+      border: 1.5px solid #C6BCA6;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(0, 0, 0, 0.14);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 13%;
+      gap: 3px;
+      backface-visibility: hidden;
+    }
+
+    .die-face.f1 { transform: rotateY(0deg) translateZ(var(--die-half)); }
+    .die-face.f2 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+    .die-face.f3 { transform: rotateX(90deg) translateZ(var(--die-half)); }
+    .die-face.f4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+    .die-face.f5 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+    .die-face.f6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+
+    .pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #374151, #111827);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .pip.red {
+      background: radial-gradient(circle at 35% 35%, #EF4444, #991B1B);
+    }
+
+    .die-unit.phase-lift {
+      animation: dieLiftHover 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .die-unit.phase-lift .die-shadow {
+      transform: scale(0.65);
+      opacity: 0.3;
+    }
+
+    @keyframes dieLiftHover {
+      0%   { transform: translateY(0) scale(1) rotateX(0deg) rotateY(0deg); }
+      45%  { transform: translateY(-28px) scale(1.12) rotateX(22deg) rotateY(-18deg); }
+      75%  { transform: translateY(-25px) scale(1.11) rotateX(16deg) rotateY(-24deg); }
+      100% { transform: translateY(-27px) scale(1.12) rotateX(20deg) rotateY(-20deg); }
+    }
+
+    .die-unit.phase-shake {
+      animation: dieAirShake 0.14s infinite linear;
+    }
+    .die-unit.phase-shake .die-shadow {
+      transform: scale(0.62);
+      opacity: 0.28;
+    }
+
+    @keyframes dieAirShake {
+      0%   { transform: translate(-4px, -28px) scale(1.12) rotateX(28deg) rotateY(-25deg) rotateZ(-10deg); }
+      25%  { transform: translate(4px, -26px) scale(1.12) rotateX(14deg) rotateY(-12deg) rotateZ(11deg); }
+      50%  { transform: translate(-3px, -29px) scale(1.12) rotateX(32deg) rotateY(-30deg) rotateZ(-8deg); }
+      75%  { transform: translate(3px, -25px) scale(1.12) rotateX(18deg) rotateY(-16deg) rotateZ(9deg); }
+      100% { transform: translate(-4px, -28px) scale(1.12) rotateX(28deg) rotateY(-25deg) rotateZ(-10deg); }
+    }
+
+    .die-unit.phase-drop-knock {
+      animation: dieDropImpactA 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .die-unit.phase-drop-knock-alt {
+      animation: dieDropImpactB 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes dieDropImpactA {
+      0%   { transform: translate(-6px, -28px) scale(1.12) rotateX(40deg) rotateY(30deg) rotateZ(-25deg); }
+      18%  { transform: translate(0px, 2px) scale3d(1.1, 0.9, 1.1) rotateX(360deg) rotateY(190deg) rotateZ(22deg); }
+      34%  { transform: translate(8px, -15px) scale(1.03) rotateX(490deg) rotateY(310deg) rotateZ(-18deg); }
+      52%  { transform: translate(4px, 1px) scale3d(1.05, 0.95, 1.05) rotateX(640deg) rotateY(350deg) rotateZ(12deg); }
+      68%  { transform: translate(2px, -6px) scale(1.01) rotateX(700deg) rotateY(360deg) rotateZ(-6deg); }
+      84%  { transform: translate(1px, 0px) scale(1) rotateX(720deg) rotateY(360deg) rotateZ(3deg); }
+      100% { transform: translate(0px, 0px) scale(1) rotateX(720deg) rotateY(360deg) rotateZ(0deg); }
+    }
+
+    @keyframes dieDropImpactB {
+      0%   { transform: translate(6px, -28px) scale(1.12) rotateX(-35deg) rotateY(-40deg) rotateZ(28deg); }
+      18%  { transform: translate(0px, 2px) scale3d(1.1, 0.9, 1.1) rotateX(-360deg) rotateY(-180deg) rotateZ(-24deg); }
+      34%  { transform: translate(-9px, -16px) scale(1.03) rotateX(-500deg) rotateY(-300deg) rotateZ(19deg); }
+      52%  { transform: translate(-4px, 1px) scale3d(1.05, 0.95, 1.05) rotateX(-650deg) rotateY(-345deg) rotateZ(-11deg); }
+      68%  { transform: translate(-2px, -6px) scale(1.01) rotateX(-705deg) rotateY(-360deg) rotateZ(5deg); }
+      84%  { transform: translate(-1px, 0px) scale(1) rotateX(-720deg) rotateY(-360deg) rotateZ(-2deg); }
+      100% { transform: translate(0px, 0px) scale(1) rotateX(-720deg) rotateY(-360deg) rotateZ(0deg); }
+    }
+
+    .dice-status-pill {
+      background: rgba(24, 14, 8, 0.85);
+      color: #FDE68A;
+      border: 1px solid rgba(229, 169, 59, 0.4);
+      border-radius: 99px;
+      padding: 4px 13px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .arena-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-arena {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-arena:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-roll {
+      background: linear-gradient(180deg, #F5B942 0%, #D97706 100%);
+      color: #181C1A;
+      border: 1.5px solid #FDE68A;
+    }
+
+    .btn-endturn {
+      background: linear-gradient(180deg, #22C55E 0%, #15803D 100%);
+      color: #FFFFFF;
+    }
+
+    .btn-surrender {
+      background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+      color: #FFFFFF;
+    }
+
+    .arena-log-panel {
+      background: rgba(24, 14, 9, 0.84);
+      border: 1.5px solid rgba(229, 169, 59, 0.32);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 92px;
+      max-height: 44%;
+      overflow: hidden;
+    }
+
+    .log-panel-header {
+      background: rgba(45, 27, 17, 0.9);
+      color: #FBBF24;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-bottom: 1px solid rgba(229, 169, 59, 0.22);
+    }
+
+    .game-log-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: #F5EFE6;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .game-chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 5px 8px;
+      background: rgba(18, 10, 6, 0.85);
+      border-top: 1px solid rgba(229, 169, 59, 0.2);
+    }
+
+    .game-chat-input {
+      flex: 1;
+      background: rgba(48, 30, 20, 0.9);
+      color: #FFFFFF;
+      border: 1px solid rgba(229, 169, 59, 0.35);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+
+    .game-chat-input::placeholder {
+      color: rgba(245, 239, 230, 0.5);
+    }
+
+    .game-chat-send {
+      background: #D97706;
+      color: #181C1A;
+      border: none;
+      border-radius: 7px;
+      padding: 0 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .player-token-3d {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+      transition: left 0.21s cubic-bezier(0.22, 1, 0.36, 1), top 0.21s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .player-token-3d.hopping {
+      animation: tokenHop 0.22s ease-out;
+    }
+
+    @keyframes tokenHop {
+      0%   { transform: translate(-50%, -50%) scale(1); }
+      50%  { transform: translate(-50%, -76%) scale(1.22); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* ================= MODALS (OPAQUE PARCHMENT & WOOD) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: rgba(12, 7, 4, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      background: #F7F2E6;
+      color: #1E1610;
+      border: 2.5px solid #8A5632;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid var(--parchment-border);
+    }
+
+    .modal-header h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 14.5px;
+    }
+
+    .modal-close {
+      background: #FFFFFF;
+      border: 1.5px solid #B8A484;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-option {
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      border: 1.5px solid #B8A484;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-option.selected {
+      background: var(--pine-green);
+      color: #FDE68A;
+      border-color: var(--pine-dark);
+    }
+
+    /* ================= BITCOIN TRADING CASINO MODAL ================= */
+    .btc-terminal-card {
+      width: min(600px, 100%);
+      background: linear-gradient(160deg, #131B18 0%, #0B100E 100%);
+      color: #F8FAFC;
+      border: 2px solid #F59E0B;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .btc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btc-ticker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btc-price-live {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 900;
+      color: #FBBF24;
+    }
+
+    .btc-delta-badge {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ADE80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .btc-delta-badge.down {
+      background: rgba(239, 68, 68, 0.18);
+      color: #F87171;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .btc-chart-box {
+      background: #080D0B;
+      border: 1.5px solid #263530;
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btc-chart-hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #btc-chart-canvas {
+      width: 100%;
+      height: 185px;
+      display: block;
+    }
+
+    .btc-presets-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .btc-chip-btn {
+      background: #1E2925;
+      color: #F8FAFC;
+      border: 1px solid #3B4E47;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btc-chip-btn:hover {
+      border-color: #F59E0B;
+      color: #FBBF24;
+    }
+
+    .btc-stake-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btc-stake-input {
+      flex: 1;
+      background: #080D0B;
+      color: #FBBF24;
+      border: 1.5px solid #F59E0B;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .btc-trade-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-btc-up {
+      background: linear-gradient(180deg, #22C55E 0%, #15803D 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-btc-down {
+      background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-btc-up:disabled, .btn-btc-down:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ================= ADAPTIVE BREAKPOINTS FOR TABLETS & MOBILE ================= */
+    @media (max-width: 1080px) {
+      .lobby-columns-grid {
+        grid-template-columns: 300px 1fr;
+        gap: 14px;
+      }
+      .game-workspace {
+        grid-template-columns: 205px 1fr;
+        gap: 8px;
+        padding: 6px 8px;
+      }
+      .player-token-3d {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      :root {
+        --die-size: 42px;
+        --die-half: 21px;
+      }
+      .lobby-header {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .nav-pills {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+      }
+      .nav-pill {
+        flex: 1;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .lobby-shell {
+        width: calc(100% - 20px);
+        margin: 12px auto 20px;
+      }
+      .wooden-hero-board {
+        grid-template-columns: 1fr;
+        padding: 15px;
+        gap: 14px;
+      }
+      .hero-main-title {
+        font-size: 18px;
+      }
+      .lobby-columns-grid {
+        grid-template-columns: 1fr;
+      }
+      .game-topbar {
+        height: 40px;
+        padding: 0 8px;
+        gap: 6px;
+      }
+      .game-topbar .btn-wood,
+      .game-topbar .btn-gold {
+        padding: 5px 8px;
+        font-size: 10.5px;
+      }
+      .room-badge {
+        font-size: 10px;
+        padding: 3px 7px;
+      }
+      .game-workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        padding: 6px;
+        gap: 6px;
+      }
+      .players-sidebar {
+        height: auto;
+        gap: 4px;
+      }
+      .sidebar-header-pill {
+        padding: 3px 8px;
+        font-size: 10px;
+      }
+      .player-slots-list {
+        grid-template-rows: none;
+        grid-template-columns: repeat(5, minmax(126px, 1fr));
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+      .player-slot-card, .player-slot-empty {
+        padding: 5px 8px;
+        min-height: 66px;
+      }
+      .slot-token-dot {
+        width: 21px;
+        height: 21px;
+        font-size: 11px;
+      }
+      .slot-name, .slot-money {
+        font-size: 10.5px;
+      }
+      .slot-action-btn {
+        font-size: 9.5px;
+        padding: 3px 6px;
+      }
+      .board-wrapper {
+        border-width: 2px;
+        border-radius: 10px;
+      }
+      .monopoly-grid {
+        grid-template-columns: 1.48fr repeat(11, 1fr) 1.48fr;
+        grid-template-rows: 1.48fr repeat(7, 1fr) 1.48fr;
+        gap: 1.5px;
+        padding: 1.5px;
+      }
+      .tile-header-bar {
+        height: 13px;
+        font-size: 7px;
+      }
+      .tile-emblem-img {
+        width: 26px;
+        height: 21px;
+        padding: 1.5px 2px;
+        border-radius: 5px;
+      }
+      .tile-title {
+        font-size: 6.8px;
+        padding-bottom: 2px;
+      }
+      .center-arena {
+        padding: 6px 8px;
+      }
+      .arena-topbar {
+        padding: 4px 8px;
+        gap: 6px;
+      }
+      .arena-brand {
+        font-size: 10px;
+      }
+      .turn-timer-pill {
+        padding: 3px 7px;
+        font-size: 10px;
+        gap: 5px;
+      }
+      .dice-stage-center {
+        gap: 5px;
+        padding: 2px 0;
+      }
+      .dice-arena-3d {
+        height: 52px;
+        gap: 18px;
+      }
+      .dice-status-pill {
+        font-size: 10px;
+        padding: 3px 9px;
+      }
+      .arena-actions-row {
+        gap: 5px;
+      }
+      .btn-arena {
+        font-size: 10px;
+        padding: 6px 9px;
+        border-radius: 7px;
+      }
+      .arena-log-panel {
+        min-height: 64px;
+        max-height: 40%;
+      }
+      .game-log-feed {
+        padding: 5px 8px;
+        font-size: 10px;
+      }
+      .game-chat-form {
+        padding: 4px 6px;
+      }
+      .game-chat-input {
+        padding: 4px 8px;
+        font-size: 10.5px;
+      }
+      .player-token-3d {
+        width: 20px;
+        height: 20px;
+        font-size: 10px;
+        border-width: 1.5px;
+      }
+    }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+      :root {
+        --die-size: 36px;
+        --die-half: 18px;
+      }
+      .game-topbar {
+        height: 34px;
+        padding: 0 8px;
+      }
+      .game-workspace {
+        grid-template-columns: 168px 1fr;
+        grid-template-rows: 1fr;
+        padding: 4px 6px;
+        gap: 6px;
+      }
+      .players-sidebar {
+        height: 100%;
+      }
+      .player-slots-list {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, 1fr);
+        overflow-x: hidden;
+        gap: 4px;
+      }
+      .player-slot-card, .player-slot-empty {
+        min-height: 0;
+        padding: 3px 7px;
+      }
+      .slot-props-dots {
+        display: none;
+      }
+      .center-arena {
+        padding: 4px 8px;
+      }
+      .arena-topbar {
+        padding: 3px 8px;
+      }
+      .dice-arena-3d {
+        height: 44px;
+        gap: 16px;
+      }
+      .btn-arena {
+        padding: 4px 9px;
+        font-size: 10px;
+      }
+      .arena-log-panel {
+        min-height: 48px;
+        max-height: 36%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- ================= COZY WOODEN NEW YEAR LOBBY ================= -->
+  <div id="lobby-screen">
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Warm Fairy Lights Garland -->
+    <div class="fairy-lights-bar" aria-hidden="true">
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+      <span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span><span class="fairy-bulb"></span>
+    </div>
+
+    <header class="lobby-header">
+      <div class="brand-group">
+        <div class="brand-logo-box">М</div>
+        <div class="brand-title-wrap">
+          <h1>МОНОПОЛІЯ UA</h1>
+          <span>🎄 ЗИМОВИЙ ДЕРЕВ'ЯНИЙ СТІЛ</span>
+        </div>
+      </div>
+
+      <nav class="nav-pills">
+        <button class="nav-pill active" id="tab-btn-play" onclick="switchLobbyTab('play')">🎲 ІГРОВИЙ СТІЛ</button>
+        <button class="nav-pill" id="tab-btn-shop" onclick="switchLobbyTab('shop')">🎁 КРАМНИЦЯ ФІШОК</button>
+        <button class="nav-pill" id="tab-btn-top" onclick="switchLobbyTab('top')">🏢 БРЕНДИ УКРАЇНИ</button>
+      </nav>
+
+      <div class="header-controls">
+        <button class="btn-wood" onclick="claimDailyBonus()">🎄 Бонус</button>
+        <button class="btn-wood" id="btn-snow-lobby" onclick="toggleSnowfall()">❄️ Сніг: УВІМК</button>
+        <button class="btn-wood" id="btn-music-lobby" onclick="toggleBackgroundMusic()">🎵 Музика: ВИМК</button>
+        <button class="btn-wood" id="btn-sfx-lobby" onclick="toggleSoundEffects()">🔊 Звук: УВІМК</button>
+
+        <div class="chip-stat-wood">
+          <span>🪙</span>
+          <span id="ui-coins">1 500</span>
+        </div>
+
+        <div class="chip-stat-wood">
+          <div class="xp-mini-wrap">
+            <div class="xp-mini-top">
+              <span>LVL <b id="ui-lvl">1</b></span>
+              <span id="ui-xp-text">45/100</span>
+            </div>
+            <div class="xp-mini-track">
+              <div class="xp-mini-fill" id="ui-xp-bar" style="width: 45%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <button class="profile-pill-wood" onclick="openProfileModal()">
+          <div class="profile-avatar-circle" id="ui-profile-avatar">👑</div>
+          <span id="ui-profile-name">Lucius1</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 120s Reconnect Banner -->
+    <div id="reconnect-banner" class="reconnect-banner hidden">
+      <div>
+        <div style="font-weight: 900; font-size: 13px; color: #FBBF24;">⚡ Виявлено активну партію · Реконект доступний</div>
+        <div style="font-size: 11.5px; color: #E5E7EB;">У вас є <b id="reconnect-banner-timer">120</b> с, щоб повернутися за дерев'яний ігровий стіл.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-gold" onclick="reconnectToSavedMatch()">⚡ Повернутися в гру</button>
+        <button class="btn-wood" onclick="discardReconnectSession()">Скасувати</button>
+      </div>
+    </div>
+
+    <!-- Main Lobby Tab: WOODEN TABLETOP HUB -->
+    <main id="lobby-tab-play" class="lobby-shell">
+      <!-- Hero Wooden Tabletop Card -->
+      <section class="wooden-hero-board">
+        <div>
+          <div class="hero-season-badge">✨ СВЯТКОВИЙ СЕЗОН · 28 УКРАЇНСЬКИХ БРЕНДІВ</div>
+          <h2 class="hero-main-title">Затишна партія в Монополію на дубовому столі</h2>
+          <p class="hero-subtitle">
+            Обирайте режим із розумними AI-суперниками або запрошуйте друзів за кодом кімнати.
+            Стартовий капітал <b>15 000 ₴</b>, 4 транспортні вузли в центрі сторін та криптобіржа <b>BTC</b>.
+          </p>
+          <div class="hero-features-pills">
+            <span class="wood-feature-tag">🎲 3D-кубики зі стукотом об дерево</span>
+            <span class="wood-feature-tag">🔌 Реконект 120 с</span>
+            <span class="wood-feature-tag">🚂 Транспорт до 2 000 ₴</span>
+            <span class="wood-feature-tag">₿ Казино BTC</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-gold" style="padding:11px 20px; font-size:13px;" onclick="openCreateRoomModal()">🎲 СТВОРИТИ НОВУ ПАРТІЮ →</button>
+            <button class="btn-wood" style="padding:11px 16px; font-size:12.5px;" onclick="quickStartDemoRoom('Святий Миколай')">⚡ Швидкий старт (15 000 ₴)</button>
+          </div>
+        </div>
+
+        <div class="hero-right-panel">
+          <div>
+            <div style="font-size:11px; font-weight:800; color:#FDE68A; margin-bottom:6px; letter-spacing:0.5px;">🔑 ПРИЄДНАТИСЯ ДО ДРУЗІВ ЗА КОДОМ</div>
+            <div class="join-code-row">
+              <input type="text" id="join-room-code-input" class="join-code-input" maxlength="6" placeholder="КОД КІМНАТИ" />
+              <button class="btn-gold" style="padding:9px 16px;" onclick="joinRoomByCode()">УВІЙТИ</button>
+            </div>
+          </div>
+
+          <div class="festive-gift-strip">
+            <div>
+              <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:12.5px; color:#FDE68A;">🎁 НОВОРІЧНИЙ ПОДАРУНОК</div>
+              <div style="font-size:11px; color:#D1FAE5; margin-top:2px;">Отримайте <b>+500 🪙</b> та святковий статус на рахунок.</div>
+            </div>
+            <button class="btn-gold" style="padding:7px 12px; font-size:11.5px; white-space:nowrap;" onclick="claimPromoBonus()">ЗАБРАТИ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lower Two-Column Cozy Grid -->
+      <div class="lobby-columns-grid">
+        <!-- Left Column: Quests -->
+        <aside class="wooden-panel-card">
+          <div class="wooden-section-header">
+            <span>📜 ЗИМОВІ ЗАВДАННЯ</span>
+            <span style="font-size:10px; color:#D7C3A5;">НАГОРОДИ</span>
+          </div>
+          <div id="quests-list"></div>
+        </aside>
+
+        <!-- Right Column: Fireside Chat & Open Wooden Tables -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <section class="wooden-panel-card">
+            <div class="wooden-section-header">
+              <span>🔥 ЧАТ БІЛЯ КАМІНА</span>
+              <span style="color:#4ADE80; font-size:11px;">● СПОКІЙНА АТМОСФЕРА</span>
+            </div>
+            <div id="lobby-chat-messages" class="fireside-chat-box"></div>
+            <form style="display:flex; gap:8px;" onsubmit="sendLobbyChat(event)">
+              <input type="text" id="lobby-chat-input" class="form-control" style="margin-bottom:0;" placeholder="Поділіться настроєм у чаті..." />
+              <button type="submit" class="btn-gold" style="padding:0 16px;">Надіслати</button>
+            </form>
+          </section>
+
+          <section class="wooden-panel-card">
+            <div class="wooden-section-header">
+              <span>🪑 ВІДКРИТІ ДЕРЕВ'ЯНІ СТОЛИ</span>
+              <span style="font-size:11px; color:#D7C3A5;">Вільні місця</span>
+            </div>
+            <div id="open-rooms-list"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Lobby Tab: SHOP -->
+    <main id="lobby-tab-shop" class="lobby-shell hidden">
+      <div class="wooden-panel-card">
+        <div class="wooden-section-header">
+          <span>🎁 НОВОРІЧНА КРАМНИЦЯ ФІШОК</span>
+          <span>Ваш баланс: <b id="shop-coins-label" style="color:#FBBF24;">1 500</b> 🪙</span>
+        </div>
+        <div id="shop-items-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px;"></div>
+      </div>
+    </main>
+
+    <!-- Lobby Tab: NICHE DIRECTORY -->
+    <main id="lobby-tab-top" class="lobby-shell hidden">
+      <div class="wooden-panel-card">
+        <div class="wooden-section-header">
+          <span>🏢 УСІ МОНОПОЛІЇ ЗА НІШАМИ (В ПОРЯДКУ ЗРОСТАННЯ ЦІНИ)</span>
+          <span>8 Ніш + Транспорт · 28 Українських Компаній</span>
+        </div>
+        <div id="niche-directory-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px;"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="game-screen" class="hidden">
+    <header class="game-topbar">
+      <div class="game-topbar-left">
+        <button class="btn-wood" onclick="confirmReturnLobby()">← В ЛОБІ</button>
+        <strong style="font-family:'Montserrat',sans-serif; font-size:13px; color:#FDF8EE;">МОНОПОЛІЯ UA</strong>
+        <span class="room-badge" id="game-room-badge">Кімната: LOCAL</span>
+      </div>
+
+      <div class="game-topbar-right">
+        <button class="btn-wood" id="btn-music-game" onclick="toggleBackgroundMusic()">🎵 Музика: ВИМК</button>
+        <button class="btn-wood" id="btn-sfx-game" onclick="toggleSoundEffects()">🔊 Звук: УВІМК</button>
+        <button class="btn-gold" style="padding:5px 12px; font-size:11.5px;" onclick="copyRoomInvite()">🔗 Запросити</button>
+      </div>
+    </header>
+
+    <div class="game-workspace">
+      <!-- Left 5 Player Slots -->
+      <aside class="players-sidebar">
+        <div class="sidebar-header-pill">
+          <span>СЛОТИ ГРАВЦІВ</span>
+          <span id="game-round-pill">Раунд 1</span>
+        </div>
+        <div id="player-slots-container" class="player-slots-list"></div>
+      </aside>
+
+      <!-- Right Full-Area Rectangular 13x9 Monopoly Board -->
+      <main class="board-stage">
+        <div class="board-wrapper" id="board-wrapper">
+          <div class="monopoly-grid" id="monopoly-grid">
+            <!-- Center Warm Brown Blurred Arena -->
+            <div class="center-arena">
+              <div class="arena-topbar">
+                <div class="arena-brand">
+                  <span class="ua-flag-pill">UA</span>
+                  <span>МОНОПОЛІЯ · UKRAINE EDITION</span>
+                </div>
+                <div class="turn-timer-pill">
+                  <span id="active-turn-avatar">👑</span>
+                  <span id="active-turn-name">Lucius1</span>
+                  <span id="active-turn-timer" style="font-family:'JetBrains Mono',monospace; color:#FBBF24;">01:00</span>
+                </div>
+              </div>
+
+              <!-- 3D Dice & Action Controls -->
+              <div class="dice-stage-center">
+                <div class="dice-arena-3d" id="dice-arena-3d">
+                  <div class="die-unit" id="die-unit-1">
+                    <div class="die-shadow"></div>
+                    <div class="die-cube" id="die-cube-1"></div>
+                  </div>
+                  <div class="die-unit" id="die-unit-2">
+                    <div class="die-shadow"></div>
+                    <div class="die-cube" id="die-cube-2"></div>
+                  </div>
+                </div>
+
+                <div class="dice-status-pill" id="dice-status-text">Натисніть «Кинути»</div>
+
+                <div class="arena-actions-row">
+                  <button class="btn-arena btn-roll" id="btn-roll-dice" onclick="dispatchGameAction('ROLL')">🎲 Кинути</button>
+                  <button class="btn-arena btn-endturn" id="btn-end-turn" onclick="dispatchGameAction('END_TURN')" disabled>Завершити хід</button>
+                  <button class="btn-arena btn-surrender" id="btn-surrender" onclick="dispatchGameAction('SURRENDER')">Здатись</button>
+                </div>
+              </div>
+
+              <!-- Log & Chat -->
+              <div class="arena-log-panel">
+                <div class="log-panel-header">ЖУРНАЛ ПОДІЙ ТА ЧАТ ПАРТІЇ</div>
+                <div class="game-log-feed" id="game-log-feed"></div>
+                <form class="game-chat-form" onsubmit="sendGameChat(event)">
+                  <input type="text" id="game-chat-input" class="game-chat-input" placeholder="Повідомлення у чат партії..." />
+                  <button type="submit" class="game-chat-send">➤</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D Player Tokens Overlay -->
+          <div class="tokens-layer" id="tokens-layer"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CREATE ROOM ================= -->
+  <div id="modal-create-room" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎲 СТВОРИТИ ПАРТІЮ</h3>
+        <button class="modal-close" onclick="closeModal('modal-create-room')">✕</button>
+      </div>
+
+      <label class="form-label">Режим гри</label>
+      <div class="mode-switch-grid">
+        <button type="button" class="mode-option selected" id="mode-btn-local" onclick="selectRoomMode('local')">🤖 З AI-ботами / Локально</button>
+        <button type="button" class="mode-option" id="mode-btn-online" onclick="selectRoomMode('online')">🌐 Онлайн для друзів</button>
+      </div>
+
+      <label class="form-label">Кількість гравців (2–5)</label>
+      <select id="create-player-count" class="form-control">
+        <option value="2">2 гравці</option>
+        <option value="3" selected>3 гравці</option>
+        <option value="4">4 гравці</option>
+        <option value="5">5 гравців</option>
+      </select>
+
+      <label class="form-label">Стартовий капітал</label>
+      <select id="create-start-cash" class="form-control">
+        <option value="10000">10 000 ₴ (Хардкор)</option>
+        <option value="15000" selected>15 000 ₴ (Стандарт)</option>
+        <option value="25000">25 000 ₴ (Магнат)</option>
+      </select>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button class="btn-header" onclick="closeModal('modal-create-room')">Скасувати</button>
+        <button class="btn-gold" onclick="handleCreateRoomSubmit()">🚀 ПОЧАТИ ГРУ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ONLINE LOBBY WAITING ================= -->
+  <div id="modal-online-wait" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🌐 ОНЛАЙН-КІМНАТА ОЧІКУВАННЯ</h3>
+        <button class="modal-close" onclick="cancelOnlineRoom()">✕</button>
+      </div>
+      <div style="background:#EDE4D0; border:1.5px solid #B8A484; border-radius:12px; padding:12px; margin-bottom:12px; text-align:center;">
+        <div style="font-size:11px; font-weight:800; color:var(--ink-muted);">КОД КІМНАТИ ДЛЯ ДРУЗІВ</div>
+        <div id="online-wait-code" style="font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:900; color:#184E36; letter-spacing:3px; margin:4px 0;">-----</div>
+        <button class="btn-header" onclick="copyRoomInvite()">📋 Скопіювати код</button>
+      </div>
+      <div id="online-wait-players" style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-header" onclick="cancelOnlineRoom()">Вийти</button>
+        <button class="btn-gold" id="btn-host-launch-online" onclick="launchOnlineMatch()">▶ Старт матчу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PROFILE & REGISTRATION ================= -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>👤 ПРОФІЛЬ ТА СВЯТКОВИЙ ОБРАЗ</h3>
+        <button class="modal-close" onclick="closeModal('modal-profile')">✕</button>
+      </div>
+      <label class="form-label">Нікнейм гравця</label>
+      <input type="text" id="profile-input-name" class="form-control" maxlength="16" placeholder="Введіть ваш нікнейм" />
+
+      <label class="form-label">Оберіть фішку / аватар</label>
+      <div id="profile-avatar-grid" style="display:grid; grid-template-columns: repeat(6, 1fr); gap:8px; margin-bottom:14px;"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-header" onclick="closeModal('modal-profile')">Закрити</button>
+        <button class="btn-gold" onclick="saveProfileChanges()">💾 Зберегти профіль</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PROPERTY BUY / INSPECT ================= -->
+  <div id="modal-property" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="prop-modal-title">Компанія</h3>
+        <button class="modal-close" onclick="closeModal('modal-property')">✕</button>
+      </div>
+      <div id="prop-modal-body"></div>
+      <div id="prop-modal-actions" style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BANK CREDIT ================= -->
+  <div id="modal-credit" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🏦 БАНКІВСЬКИЙ КРЕДИТ</h3>
+        <button class="modal-close" onclick="closeModal('modal-credit')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--ink-muted); margin-bottom:12px;">
+        Отримайте миттєво <b>+3 000 ₴</b> від банку. Повернення становить <b>3 500 ₴</b> (доступно 1 активний кредит на гравця).
+      </p>
+      <div id="credit-status-box" style="background:#EDE4D0; border:1px solid #B8A484; padding:12px; border-radius:10px; font-size:12.5px; font-weight:700; margin-bottom:14px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-header" onclick="closeModal('modal-credit')">Закрити</button>
+        <button class="btn-gold" id="btn-take-credit" onclick="dispatchGameAction('TAKE_CREDIT')">Взяти 3 000 ₴</button>
+        <button class="btn-gold" id="btn-repay-credit" onclick="dispatchGameAction('REPAY_CREDIT')">Погасити 3 500 ₴</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PLAYER TRADE ================= -->
+  <div id="modal-trade" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="trade-modal-title">⇄ ОБМІН АКТИВАМИ</h3>
+        <button class="modal-close" onclick="closeModal('modal-trade')">✕</button>
+      </div>
+      <div id="trade-modal-body"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn-header" onclick="closeModal('modal-trade')">Скасувати</button>
+        <button class="btn-gold" onclick="submitPlayerTrade()">Запропонувати угоду</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BITCOIN TRADING CASINO ================= -->
+  <div id="modal-btc-casino" class="modal-backdrop hidden">
+    <div class="btc-terminal-card">
+      <div class="btc-header">
+        <div class="btc-ticker-row">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="background:#F59E0B; color:#111; font-weight:900; width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:15px;">₿</span>
+            <div>
+              <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#FFF;">КАЗИНО · ТРЕЙДИНГ БІТКОЇНА</div>
+              <div style="font-size:10.5px; color:#94A3B8;">BTC / USDT · Прогноз курсу (Коефіцієнт ×1.95)</div>
+            </div>
+          </div>
+          <div class="btc-price-live" id="btc-live-price">$96,450</div>
+          <span class="btc-delta-badge" id="btc-live-delta">+1.42%</span>
+        </div>
+        <button class="modal-close" style="background:#1E2925; color:#F8FAFC; border-color:#3B4E47;" id="btn-close-btc" onclick="closeBitcoinCasinoModal()">✕</button>
+      </div>
+
+      <div class="btc-chart-box">
+        <div class="btc-chart-hud">
+          <span id="btc-hud-left" style="color:#94A3B8;">Вхід: очікування ордера</span>
+          <span id="btc-hud-right" style="color:#FBBF24;">Ваш баланс: 15 000 ₴</span>
+        </div>
+        <canvas id="btc-chart-canvas" width="560" height="195"></canvas>
+      </div>
+
+      <div style="font-size:11.5px; font-weight:700; color:#CBD5E1; margin-bottom:6px;">
+        Оберіть або введіть будь-яку <b>круглу суму</b> ставки (кратно 100 ₴, напр. 500, 1000, 2500 ₴):
+      </div>
+
+      <div class="btc-presets-row">
+        <button type="button" class="btc-chip-btn" onclick="setBtcStakePreset(500)">500 ₴</button>
+        <button type="button" class="btc-chip-btn" onclick="setBtcStakePreset(1000)">1 000 ₴</button>
+        <button type="button" class="btc-chip-btn" onclick="setBtcStakePreset(2000)">2 000 ₴</button>
+        <button type="button" class="btc-chip-btn" onclick="setBtcStakePreset(5000)">5 000 ₴</button>
+        <button type="button" class="btc-chip-btn" onclick="setBtcStakePreset(10000)">10 000 ₴</button>
+        <button type="button" class="btc-chip-btn" onclick="setBtcStakeMax()">MAX (кругл.)</button>
+      </div>
+
+      <div class="btc-stake-input-row">
+        <input type="number" id="btc-stake-input" class="btc-stake-input" min="100" step="100" value="1000" placeholder="Кругла сума ₴" />
+        <div style="font-size:11.5px; color:#94A3B8; min-width:132px; text-align:right;">
+          Виплата при успіху:<br />
+          <b id="btc-potential-payout" style="color:#34D399; font-family:'JetBrains Mono',monospace; font-size:14px;">1 950 ₴</b>
+        </div>
+      </div>
+
+      <div class="btc-trade-buttons">
+        <button type="button" class="btn-btc-up" id="btn-btc-long" onclick="startBitcoinTrade('UP')">📈 ПІДЕ ВГОРУ (LONG)</button>
+        <button type="button" class="btn-btc-down" id="btn-btc-short" onclick="startBitcoinTrade('DOWN')">📉 ПІДЕ ВНИЗ (SHORT)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       0. PEACEFUL NEW YEAR SNOWFALL FOR LOBBY
+       ========================================================================= */
+    const SnowfallEffect = (() => {
+      let enabled = true;
+      let animId = null;
+      let flakes = [];
+
+      function init() {
+        const canvas = document.getElementById('snow-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const count = Math.min(55, Math.floor(window.innerWidth / 24));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.4 + Math.random() * 2.4,
+          vy: 0.35 + Math.random() * 0.65,
+          vx: (Math.random() - 0.5) * 0.35,
+          alpha: 0.25 + Math.random() * 0.45
+        }));
+
+        const tick = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const lobbyVisible = !document.getElementById('lobby-screen').classList.contains('hidden');
+          if (enabled && lobbyVisible) {
+            flakes.forEach((f) => {
+              f.y += f.vy;
+              f.x += f.vx + Math.sin(f.y * 0.015) * 0.22;
+              if (f.y > canvas.height + 6) {
+                f.y = -6;
+                f.x = Math.random() * canvas.width;
+              }
+              if (f.x > canvas.width + 6) f.x = -6;
+              if (f.x < -6) f.x = canvas.width + 6;
+
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+              ctx.fill();
+            });
+          }
+          animId = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        return enabled;
+      }
+
+      return { init, toggle, isEnabled: () => enabled };
+    })();
+
+    function toggleSnowfall() {
+      const on = SnowfallEffect.toggle();
+      const btn = document.getElementById('btn-snow-lobby');
+      if (btn) btn.textContent = on ? '❄️ Сніг: УВІМК' : '❄️ Сніг: ВИМК';
+      showToast(on ? 'Тихий новорічний снігопад увімкнено' : 'Снігопад вимкнено');
+    }
+
+    /* =========================================================================
+       1. BESPOKE HIGH-DPI BRAND EMBLEM GENERATOR (256x256 PNG FOR ALL 28 BRANDS)
+       ========================================================================= */
+    const BrandIconFactory = (() => {
+      const cache = {};
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function generateBadge(spec) {
+        if (cache[spec.id]) return cache[spec.id];
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        drawRoundedRect(ctx, 10, 10, size - 20, size - 20, 48);
+        const grad = ctx.createLinearGradient(16, 12, size - 16, size - 12);
+        grad.addColorStop(0, spec.c1);
+        grad.addColorStop(1, spec.c2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = spec.border || 'rgba(255,255,255,0.42)';
+        ctx.stroke();
+
+        ctx.save();
+        drawRoundedRect(ctx, 18, 16, size - 36, (size - 32) * 0.44, 34);
+        const gloss = ctx.createLinearGradient(0, 16, 0, size * 0.52);
+        gloss.addColorStop(0, 'rgba(255,255,255,0.28)');
+        gloss.addColorStop(1, 'rgba(255,255,255,0.0)');
+        ctx.fillStyle = gloss;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        const id = spec.id;
+
+        if (id === 'atb') {
+          ctx.fillStyle = '#E31E24';
+          ctx.beginPath();
+          ctx.moveTo(24, 186);
+          ctx.lineTo(232, 146);
+          ctx.lineTo(232, 174);
+          ctx.lineTo(24, 214);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'fora') {
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath();
+          ctx.ellipse(128, 66, 38, 16, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (id === 'silpo') {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 11;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(128, 134, 62, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        } else if (id === 'metro') {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 24;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(64, 184);
+          ctx.lineTo(84, 76);
+          ctx.lineTo(128, 142);
+          ctx.lineTo(172, 76);
+          ctx.lineTo(192, 184);
+          ctx.stroke();
+        } else if (id === 'lifecell') {
+          ctx.strokeStyle = '#FFD700';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(102, 82, 26, Math.PI, 1.85 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(154, 82, 26, 1.15 * Math.PI, 2 * Math.PI);
+          ctx.stroke();
+        } else if (id === 'vodafone') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(128, 128, 72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#E60000';
+          ctx.beginPath();
+          ctx.arc(122, 120, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(148, 114);
+          ctx.quadraticCurveTo(164, 152, 124, 174);
+          ctx.quadraticCurveTo(138, 148, 134, 126);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'kyivstar') {
+          ctx.fillStyle = '#FFD700';
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const oa = (i * 72 - 90) * Math.PI / 180;
+            const ia = ((i * 72 + 36) - 90) * Math.PI / 180;
+            const ox = 128 + Math.cos(oa) * 52;
+            const oy = 96 + Math.sin(oa) * 52;
+            const ix = 128 + Math.cos(ia) * 21;
+            const iy = 96 + Math.sin(ia) * 21;
+            if (i === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
+            ctx.lineTo(ix, iy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'ukrposhta') {
+          ctx.fillStyle = '#003399';
+          ctx.beginPath();
+          ctx.moveTo(128, 44);
+          ctx.lineTo(164, 108);
+          ctx.lineTo(140, 102);
+          ctx.lineTo(128, 122);
+          ctx.lineTo(116, 102);
+          ctx.lineTo(92, 108);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'meest') {
+          ctx.fillStyle = '#EF4444';
+          drawRoundedRect(ctx, 52, 66, 152, 16, 8);
+          ctx.fill();
+        } else if (id === 'intercity') {
+          ctx.fillStyle = '#FFD700';
+          ctx.beginPath();
+          ctx.moveTo(34, 72);
+          ctx.lineTo(222, 54);
+          ctx.lineTo(206, 78);
+          ctx.lineTo(34, 88);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'novaposhta') {
+          ctx.fillStyle = '#FFFFFF';
+          const cx = 128, cy = 88;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 38); ctx.lineTo(cx + 18, cy - 18); ctx.lineTo(cx - 18, cy - 18); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + 38); ctx.lineTo(cx + 18, cy + 18); ctx.lineTo(cx - 18, cy + 18); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx - 38, cy); ctx.lineTo(cx - 18, cy - 18); ctx.lineTo(cx - 18, cy + 18); ctx.closePath(); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx + 38, cy); ctx.lineTo(cx + 18, cy - 18); ctx.lineTo(cx + 18, cy + 18); ctx.closePath(); ctx.fill();
+        } else if (id === 'allo') {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 10;
+          drawRoundedRect(ctx, 42, 64, 172, 128, 34);
+          ctx.stroke();
+        } else if (id === 'foxtrot') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(82, 52); ctx.lineTo(106, 84); ctx.lineTo(150, 84); ctx.lineTo(174, 52);
+          ctx.lineTo(166, 108); ctx.lineTo(128, 132); ctx.lineTo(90, 108);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'rozetka') {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(128, 128, 68, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(105, 114, 9, 0, Math.PI * 2);
+          ctx.arc(151, 114, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(128, 132, 36, 0.16 * Math.PI, 0.84 * Math.PI);
+          ctx.stroke();
+        } else if (id === 'ukrnafta' || id === 'naftogaz') {
+          ctx.fillStyle = '#FFD700';
+          ctx.beginPath();
+          ctx.moveTo(128, 42);
+          ctx.bezierCurveTo(168, 86, 166, 134, 128, 134);
+          ctx.bezierCurveTo(90, 134, 88, 86, 128, 42);
+          ctx.fill();
+        } else if (id === 'wog' || id === 'svitoch') {
+          ctx.fillStyle = '#FFD700';
+          ctx.beginPath();
+          ctx.moveTo(132, 42);
+          ctx.quadraticCurveTo(172, 82, 144, 126);
+          ctx.quadraticCurveTo(128, 104, 112, 126);
+          ctx.quadraticCurveTo(88, 84, 132, 42);
+          ctx.fill();
+        } else if (id === 'okko') {
+          ctx.strokeStyle = '#FFD100';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(128, 118, 64, Math.PI, 2 * Math.PI);
+          ctx.stroke();
+        } else if (id === 'uz') {
+          ctx.fillStyle = '#60A5FA';
+          drawRoundedRect(ctx, 46, 66, 164, 12, 6);
+          ctx.fill();
+          drawRoundedRect(ctx, 64, 86, 128, 10, 5);
+          ctx.fill();
+        } else if (id === 'millennium') {
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath();
+          ctx.moveTo(76, 112); ctx.lineTo(84, 62); ctx.lineTo(110, 88); ctx.lineTo(128, 54);
+          ctx.lineTo(146, 88); ctx.lineTo(172, 62); ctx.lineTo(180, 112);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'roshen') {
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 9;
+          drawRoundedRect(ctx, 34, 72, 188, 112, 26);
+          ctx.stroke();
+        } else if (id === 'oschad') {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 16;
+          drawRoundedRect(ctx, 62, 62, 132, 132, 26);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(128, 128, 32, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (id === 'privat') {
+          ctx.fillStyle = '#FFFFFF';
+          drawRoundedRect(ctx, 64, 64, 128, 128, 28);
+          ctx.fill();
+          ctx.fillStyle = '#56B849';
+          drawRoundedRect(ctx, 96, 96, 64, 64, 12);
+          ctx.fill();
+        } else if (id === 'monobank') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(128, 114, 42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(90, 96); ctx.lineTo(92, 54); ctx.lineTo(118, 78);
+          ctx.moveTo(166, 96); ctx.lineTo(164, 54); ctx.lineTo(138, 78);
+          ctx.fill();
+          ctx.fillStyle = '#121212';
+          ctx.beginPath();
+          ctx.arc(114, 110, 6, 0, Math.PI * 2);
+          ctx.arc(142, 110, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (id === 'ukrenergo' || id === 'dtek') {
+          ctx.fillStyle = id === 'dtek' ? '#111827' : '#FFD700';
+          ctx.beginPath();
+          ctx.moveTo(142, 42);
+          ctx.lineTo(94, 112);
+          ctx.lineTo(126, 112);
+          ctx.lineTo(114, 164);
+          ctx.lineTo(164, 94);
+          ctx.lineTo(132, 94);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'kbp') {
+          ctx.fillStyle = '#0057B7';
+          ctx.beginPath();
+          ctx.moveTo(42, 96);
+          ctx.quadraticCurveTo(106, 44, 198, 52);
+          ctx.quadraticCurveTo(136, 78, 102, 112);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#FFD700';
+          ctx.beginPath();
+          ctx.moveTo(74, 118);
+          ctx.quadraticCurveTo(134, 80, 214, 84);
+          ctx.quadraticCurveTo(156, 108, 124, 130);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'start') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(78, 66);
+          ctx.lineTo(192, 128);
+          ctx.lineTo(78, 190);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'jail') {
+          ctx.fillStyle = '#1F2937';
+          for (let x = 64; x <= 176; x += 36) {
+            drawRoundedRect(ctx, x, 54, 16, 148, 8);
+            ctx.fill();
+          }
+        } else if (id === 'gotojail') {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 22;
+          ctx.beginPath();
+          ctx.arc(128, 128, 68, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(80, 80);
+          ctx.lineTo(176, 176);
+          ctx.stroke();
+        } else if (id === 'casino') {
+          ctx.fillStyle = '#FBBF24';
+          ctx.font = '900 124px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('₿', 128, 132);
+        } else if (id === 'chance') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 132px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', 128, 134);
+        } else if (id === 'chest') {
+          ctx.fillStyle = '#FACC15';
+          drawRoundedRect(ctx, 56, 78, 144, 104, 18);
+          ctx.fill();
+          ctx.fillStyle = '#0369A1';
+          drawRoundedRect(ctx, 56, 104, 144, 16, 4);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(128, 112, 16, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (id === 'tax') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 96px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('%', 128, 130);
+        }
+
+        if (spec.label) {
+          ctx.fillStyle = spec.textColor || '#FFFFFF';
+          const fs = spec.label.length <= 3 ? 62 : spec.label.length <= 5 ? 46 : 36;
+          ctx.font = `900 ${fs}px Montserrat, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const yPos = spec.hasTopArt ? 176 : 128;
+          ctx.fillText(spec.label, 128, yPos);
+        }
+
+        ctx.restore();
+        const url = canvas.toDataURL('image/png');
+        cache[spec.id] = url;
+        return url;
+      }
+
+      return { generateBadge };
+    })();
+
+    function getTileImageSrc(tile) {
+      if (tile.logoUrl) return tile.logoUrl;
+      return BrandIconFactory.generateBadge(tile.iconSpec);
+    }
+
+    function handleTileLogoError(imgEl, tileId) {
+      const tile = BOARD_TILES[tileId];
+      if (!tile) return;
+      const step = Number(imgEl.dataset.fallbackStep || '0');
+      if (step === 0 && tile.domain) {
+        imgEl.dataset.fallbackStep = '1';
+        imgEl.src = `https://www.google.com/s2/favicons?domain=${tile.domain}&sz=128`;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = BrandIconFactory.generateBadge(tile.iconSpec);
+      }
+    }
+
+    function handleTileLogoLoad(imgEl, tileId) {
+      if (imgEl.naturalWidth && imgEl.naturalWidth <= 20) {
+        handleTileLogoError(imgEl, tileId);
+      }
+    }
+
+    /* =========================================================================
+       2. CHILL LO-FI AMBIENT MUSIC (bgm.m4a / bgm.mp3 + SYNTH FALLBACK) & SFX
+       ========================================================================= */
+    const ChillMusic = (() => {
+      let enabled = false;
+      let ctx = null;
+      let loopTimer = null;
+      let chordStep = 0;
+      let bgmAudio = null;
+
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 349.23],
+        [196.00, 246.94, 293.66, 392.00]
+      ];
+
+      function startSynthFallback() {
+        if (!enabled || loopTimer) return;
+        playChord();
+        loopTimer = setInterval(playChord, 4000);
+      }
+
+      function playChord() {
+        if (!enabled) return;
+        try {
+          if (!ctx || ctx.state === 'closed') {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') ctx.resume();
+
+          const notes = chords[chordStep % chords.length];
+          chordStep++;
+          const now = ctx.currentTime;
+
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.017, now + 0.6);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 3.9);
+          });
+        } catch (err) {}
+      }
+
+      function stopAllMusic() {
+        if (bgmAudio) {
+          try {
+            bgmAudio.pause();
+            bgmAudio.currentTime = 0;
+          } catch (e) {}
+          bgmAudio = null;
+        }
+        if (loopTimer) {
+          clearInterval(loopTimer);
+          loopTimer = null;
+        }
+        if (ctx && ctx.state !== 'closed') {
+          ctx.close().catch(() => {});
+          ctx = null;
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) {
+          try {
+            const audio = new Audio('./bgm.m4a');
+            audio.loop = true;
+            audio.volume = 0.32;
+            bgmAudio = audio;
+            audio.play().catch(() => {
+              if (!enabled) return;
+              const mp3 = new Audio('./bgm.mp3');
+              mp3.loop = true;
+              mp3.volume = 0.32;
+              bgmAudio = mp3;
+              mp3.play().catch(() => {
+                bgmAudio = null;
+                startSynthFallback();
+              });
+            });
+          } catch (e) {
+            startSynthFallback();
+          }
+        } else {
+          stopAllMusic();
+        }
+        return enabled;
+      }
+
+      return { toggle, isEnabled: () => enabled };
+    })();
+
+    const SoundFX = (() => {
+      let enabled = true;
+      let activeCtx = null;
+      let customDiceAudio = null;
+      const activeOneShots = new Set();
+      const sfxNames = ['step', 'click', 'notify', 'buy', 'coin', 'card', 'tax', 'jail', 'casino'];
+      const preloadedTemplates = {};
+      let preloaded = false;
+
+      function preloadAll() {
+        if (preloaded) return;
+        preloaded = true;
+        sfxNames.forEach((name) => {
+          try {
+            const audio = new Audio(`./${name}.m4a`);
+            audio.preload = 'auto';
+            preloadedTemplates[name] = audio;
+          } catch (e) {}
+        });
+      }
+
+      function getCtx() {
+        if (!enabled) return null;
+        if (!activeCtx || activeCtx.state === 'closed') {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          activeCtx = new AudioCtx();
+        }
+        if (activeCtx.state === 'suspended') {
+          activeCtx.resume().catch(() => {});
+        }
+        return activeCtx;
+      }
+
+      function stopAll() {
+        if (customDiceAudio) {
+          try {
+            customDiceAudio.pause();
+            customDiceAudio.currentTime = 0;
+          } catch (e) {}
+          customDiceAudio = null;
+        }
+        activeOneShots.forEach((a) => {
+          try {
+            a.pause();
+            a.currentTime = 0;
+          } catch (e) {}
+        });
+        activeOneShots.clear();
+
+        if (activeCtx && activeCtx.state !== 'closed') {
+          activeCtx.close().catch(() => {});
+          activeCtx = null;
+        }
+      }
+
+      function trackOneShot(audio, volume = 0.78) {
+        audio.volume = volume;
+        activeOneShots.add(audio);
+        const cleanup = () => activeOneShots.delete(audio);
+        audio.addEventListener('ended', cleanup, { once: true });
+        audio.addEventListener('error', cleanup, { once: true });
+        return audio.play();
+      }
+
+      function playFileWithFallback(name, volume, synthFallback) {
+        if (!enabled) return;
+        preloadAll();
+        try {
+          const base = preloadedTemplates[name];
+          const primary = base ? base.cloneNode() : new Audio(`./${name}.m4a`);
+          trackOneShot(primary, volume).catch(() => {
+            try {
+              const mp3 = new Audio(`./${name}.mp3`);
+              trackOneShot(mp3, volume).catch(() => {
+                if (synthFallback) synthFallback();
+              });
+            } catch (err) {
+              if (synthFallback) synthFallback();
+            }
+          });
+        } catch (e) {
+          if (synthFallback) synthFallback();
+        }
+      }
+
+      function playSynthesized5SecRoll() {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const shakeTimes = [1.52, 1.65, 1.78, 1.92, 2.06, 2.20, 2.34, 2.44];
+        shakeTimes.forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + Math.random() * 190, now + offset);
+          gain.gain.setValueAtTime(0.055, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.06);
+        });
+
+        const knocks = [
+          { t: 2.50, freq: 145, vol: 0.28 },
+          { t: 2.74, freq: 175, vol: 0.16 },
+          { t: 2.94, freq: 205, vol: 0.08 }
+        ];
+        knocks.forEach((k) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(k.freq, now + k.t);
+          osc.frequency.exponentialRampToValueAtTime(48, now + k.t + 0.11);
+          gain.gain.setValueAtTime(k.vol, now + k.t);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + k.t + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + k.t);
+          osc.stop(now + k.t + 0.13);
+        });
+      }
+
+      function playDiceRoll5Sec() {
+        if (!enabled) return;
+        if (customDiceAudio) {
+          try {
+            customDiceAudio.pause();
+            customDiceAudio.currentTime = 0;
+          } catch (e) {}
+        }
+        try {
+          const audio = new Audio('./dice.m4a');
+          customDiceAudio = audio;
+          audio.volume = 0.85;
+          audio.play().catch(() => {
+            const fallbackMp3 = new Audio('./dice.mp3');
+            customDiceAudio = fallbackMp3;
+            fallbackMp3.volume = 0.85;
+            fallbackMp3.play().catch(() => playSynthesized5SecRoll());
+          });
+        } catch (e) {
+          playSynthesized5SecRoll();
+        }
+      }
+
+      function playStep() {
+        playFileWithFallback('step', 0.85, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.065);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.075);
+        });
+      }
+
+      function playClick() {
+        playFileWithFallback('click', 0.55, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        });
+      }
+
+      function playNotify() {
+        playFileWithFallback('notify', 0.72, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587.33, 880].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.09);
+            gain.gain.setValueAtTime(0.08, now + i * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.26);
+          });
+        });
+      }
+
+      function playBuy() {
+        playFileWithFallback('buy', 0.85, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [1046.5, 1318.5, 1567.98].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.09, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.25);
+          });
+        });
+      }
+
+      function playCoin() {
+        playFileWithFallback('coin', 0.82, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [987.77, 1318.51].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.09, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.24);
+          });
+        });
+      }
+
+      function playCard() {
+        playFileWithFallback('card', 0.85, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(740, now + 0.14);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        });
+      }
+
+      function playTax() {
+        playFileWithFallback('tax', 0.85, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        });
+      }
+
+      function playJail() {
+        playFileWithFallback('jail', 0.88, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.32);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        });
+      }
+
+      function playCasino() {
+        playFileWithFallback('casino', 0.85, () => {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.065);
+            gain.gain.setValueAtTime(0.08, now + i * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.26);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.065);
+            osc.stop(now + i * 0.065 + 0.28);
+          });
+        });
+      }
+
+      return {
+        toggle: () => {
+          enabled = !enabled;
+          if (!enabled) stopAll();
+          else preloadAll();
+          return enabled;
+        },
+        isEnabled: () => enabled,
+        preloadAll,
+        stopAll,
+        playDiceRoll5Sec,
+        playStep,
+        playClick,
+        playNotify,
+        playBuy,
+        playCoin,
+        playCard,
+        playTax,
+        playJail,
+        playCasino
+      };
+    })();
+
+    /* =========================================================================
+       3. BOARD DATA: 13x9 RECTANGULAR GRID, 8 PURE NICHES + 4 CENTER TRANSPORTS
+       ========================================================================= */
+    const NICHES_META = {
+      supermarket: { name: 'Продуктові супермаркети', color: '#795548' },
+      telecom:     { name: 'Мобільні оператори',      color: '#DB2777' },
+      delivery:    { name: 'Пошта та доставка',       color: '#EA580C' },
+      tech:        { name: 'Електроніка та рітейл',   color: '#DC2626' },
+      fuel:        { name: 'Мережі АЗС',              color: '#16A34A' },
+      sweets:      { name: 'Кондитерські бренди',     color: '#CA8A04' },
+      banks:       { name: 'Банки та фінтех',         color: '#0284C7' },
+      energy:      { name: 'Енергетика України',      color: '#1D4ED8' },
+      transport:   { name: 'Транспорт (250 / 500 / 1 000 / 2 000 ₴)', color: '#334155' }
+    };
+
+    const BOARD_TILES = [
+      // TOP ROW (0..12, Left -> Right) — Center is index 6 (Transport #1)
+      { id: 0, type: 'start', name: 'СТАРТ', badge: '+2 000 ₴', barColor: '#145338', iconSpec: { id: 'start', c1: '#F59E0B', c2: '#B45309' } },
+      {
+        id: 1, type: 'prop', niche: 'supermarket', name: 'АТБ', price: 600, rent: 60, barColor: '#795548',
+        logoUrl: 'https://uk.wikipedia.org/wiki/Special:FilePath/Logo_%D0%90%D0%A2%D0%91.svg?width=220',
+        domain: 'atbmarket.com',
+        iconSpec: { id: 'atb', c1: '#163A8A', c2: '#0B1D4D', label: 'АТБ' }
+      },
+      { id: 2, type: 'chest', name: 'Скарбниця', badge: 'Картка', barColor: '#0284C7', iconSpec: { id: 'chest', c1: '#0EA5E9', c2: '#0369A1', label: 'БЮДЖЕТ' } },
+      {
+        id: 3, type: 'prop', niche: 'supermarket', name: 'Фора', price: 700, rent: 70, barColor: '#795548',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fora_logo_2018.svg?width=200',
+        domain: 'fora.ua',
+        iconSpec: { id: 'fora', c1: '#15803D', c2: '#0F5132', label: 'ФОРА' }
+      },
+      {
+        id: 4, type: 'prop', niche: 'supermarket', name: 'Сільпо', price: 800, rent: 80, barColor: '#795548',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Silpo_logo_2020.svg?width=200',
+        domain: 'silpo.ua',
+        iconSpec: { id: 'silpo', c1: '#EA580C', c2: '#C2410C', label: 'СІЛЬПО' }
+      },
+      { id: 5, type: 'tax', name: 'Податок', amount: 1000, badge: '-1 000 ₴', barColor: '#475569', iconSpec: { id: 'tax', c1: '#475569', c2: '#1E293B' } },
+      {
+        id: 6, type: 'prop', niche: 'transport', name: 'Метрополітен', price: 2000, rent: 250, barColor: '#334155',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kyiv_Metro_logo.svg?width=200',
+        domain: 'metro.kyiv.ua',
+        iconSpec: { id: 'metro', c1: '#15803D', c2: '#052E16' }
+      },
+      {
+        id: 7, type: 'prop', niche: 'telecom', name: 'lifecell', price: 1000, rent: 100, barColor: '#DB2777',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lifecell_logo.svg?width=200',
+        domain: 'lifecell.ua',
+        iconSpec: { id: 'lifecell', c1: '#1D4ED8', c2: '#1E3A8A', hasTopArt: true, label: 'life' }
+      },
+      { id: 8, type: 'chance', name: 'Шанс', badge: 'Картка', barColor: '#EA580C', iconSpec: { id: 'chance', c1: '#F97316', c2: '#C2410C' } },
+      {
+        id: 9, type: 'prop', niche: 'telecom', name: 'Vodafone', price: 1100, rent: 110, barColor: '#DB2777',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Vodafone_2017_logo.svg?width=200',
+        domain: 'vodafone.ua',
+        iconSpec: { id: 'vodafone', c1: '#E60000', c2: '#990000' }
+      },
+      {
+        id: 10, type: 'prop', niche: 'telecom', name: 'Київстар', price: 1200, rent: 120, barColor: '#DB2777',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Kyivstar_logo.svg?width=200',
+        domain: 'kyivstar.ua',
+        iconSpec: { id: 'kyivstar', c1: '#0284C7', c2: '#0369A1', hasTopArt: true, label: 'КС' }
+      },
+      { id: 11, type: 'chest', name: 'Скарбниця', badge: 'Картка', barColor: '#0284C7', iconSpec: { id: 'chest', c1: '#0EA5E9', c2: '#0369A1', label: 'БЮДЖЕТ' } },
+      { id: 12, type: 'jail', name: "В'ЯЗНИЦЯ", badge: 'Візит', barColor: '#334155', iconSpec: { id: 'jail', c1: '#E2E8F0', c2: '#94A3B8' } },
+
+      // RIGHT COLUMN (13..19, Top -> Bottom) — Center is index 16 (Transport #2)
+      {
+        id: 13, type: 'prop', niche: 'delivery', name: 'Укрпошта', price: 1400, rent: 140, barColor: '#EA580C',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ukrposhta-ua.svg?width=200',
+        domain: 'ukrposhta.ua',
+        iconSpec: { id: 'ukrposhta', c1: '#FACC15', c2: '#EAB308', textColor: '#003399', hasTopArt: true, label: 'УП' }
+      },
+      {
+        id: 14, type: 'prop', niche: 'delivery', name: 'Meest', price: 1500, rent: 150, barColor: '#EA580C',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Meest_Corporation_logo.svg?width=200',
+        domain: 'meest.com',
+        iconSpec: { id: 'meest', c1: '#1E3A8A', c2: '#172554', hasTopArt: true, label: 'MEEST' }
+      },
+      {
+        id: 15, type: 'prop', niche: 'delivery', name: 'Нова Пошта', price: 1600, rent: 160, barColor: '#EA580C',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Nova_Poshta_2014_logo.svg?width=200',
+        domain: 'novaposhta.ua',
+        iconSpec: { id: 'novaposhta', c1: '#E31E24', c2: '#991B1B', hasTopArt: true, label: 'НП' }
+      },
+      {
+        id: 16, type: 'prop', niche: 'transport', name: 'Інтерсіті+', price: 2000, rent: 250, barColor: '#334155',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ukrainian_Railways_logo.svg?width=200',
+        domain: 'booking.uz.gov.ua',
+        iconSpec: { id: 'intercity', c1: '#1D4ED8', c2: '#1E3A8A', hasTopArt: true, label: 'ІС+' }
+      },
+      {
+        id: 17, type: 'prop', niche: 'tech', name: 'Алло', price: 1800, rent: 180, barColor: '#DC2626',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/ALLO_logo.svg?width=200',
+        domain: 'allo.ua',
+        iconSpec: { id: 'allo', c1: '#E11D48', c2: '#9F1239', label: 'АЛЛО' }
+      },
+      {
+        id: 18, type: 'prop', niche: 'tech', name: 'Фокстрот', price: 1900, rent: 190, barColor: '#DC2626',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Foxtrot_logo.svg?width=200',
+        domain: 'foxtrot.com.ua',
+        iconSpec: { id: 'foxtrot', c1: '#F97316', c2: '#C2410C', hasTopArt: true, label: 'FOX' }
+      },
+      {
+        id: 19, type: 'prop', niche: 'tech', name: 'Rozetka', price: 2000, rent: 200, barColor: '#DC2626',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Rozetka_logo.svg?width=200',
+        domain: 'rozetka.com.ua',
+        iconSpec: { id: 'rozetka', c1: '#00A046', c2: '#006B2E' }
+      },
+
+      // BOTTOM ROW (20..32, Right -> Left) — Center is index 26 (Transport #3)
+      { id: 20, type: 'casino', name: 'КАЗИНО · BTC', badge: 'Трейдинг', barColor: '#D97706', iconSpec: { id: 'casino', c1: '#1F2937', c2: '#090D16', border: '#F59E0B' } },
+      {
+        id: 21, type: 'prop', niche: 'fuel', name: 'Укрнафта', price: 2200, rent: 220, barColor: '#16A34A',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ukrnafta_logo.svg?width=200',
+        domain: 'ukrnafta.com',
+        iconSpec: { id: 'ukrnafta', c1: '#0057B7', c2: '#003570', hasTopArt: true, label: 'УН' }
+      },
+      { id: 22, type: 'chance', name: 'Шанс', badge: 'Картка', barColor: '#EA580C', iconSpec: { id: 'chance', c1: '#F97316', c2: '#C2410C' } },
+      {
+        id: 23, type: 'prop', niche: 'fuel', name: 'WOG', price: 2400, rent: 240, barColor: '#16A34A',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/WOG_logo.svg?width=200',
+        domain: 'wog.ua',
+        iconSpec: { id: 'wog', c1: '#009640', c2: '#005C27', hasTopArt: true, label: 'WOG' }
+      },
+      {
+        id: 24, type: 'prop', niche: 'fuel', name: 'OKKO', price: 2600, rent: 260, barColor: '#16A34A',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/OKKO_logo.svg?width=200',
+        domain: 'okko.ua',
+        iconSpec: { id: 'okko', c1: '#00843D', c2: '#004D24', hasTopArt: true, label: 'OKKO' }
+      },
+      { id: 25, type: 'chest', name: 'Скарбниця', badge: 'Картка', barColor: '#0284C7', iconSpec: { id: 'chest', c1: '#0EA5E9', c2: '#0369A1', label: 'БЮДЖЕТ' } },
+      {
+        id: 26, type: 'prop', niche: 'transport', name: 'Укрзалізниця', price: 2000, rent: 250, barColor: '#334155',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ukrzaliznytsia_logo.svg?width=200',
+        domain: 'uz.gov.ua',
+        iconSpec: { id: 'uz', c1: '#0F296D', c2: '#081740', hasTopArt: true, label: 'УЗ' }
+      },
+      {
+        id: 27, type: 'prop', niche: 'sweets', name: 'Світоч', price: 2800, rent: 280, barColor: '#CA8A04',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Svitoch_logo.png?width=200',
+        domain: 'svitoch.ua',
+        iconSpec: { id: 'svitoch', c1: '#7C2D12', c2: '#451A03', border: '#FACC15', hasTopArt: true, label: 'СВІТОЧ' }
+      },
+      {
+        id: 28, type: 'prop', niche: 'sweets', name: 'Millennium', price: 3000, rent: 300, barColor: '#CA8A04',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Millennium_chocolate_logo.png?width=200',
+        domain: 'millennium-trade.com',
+        iconSpec: { id: 'millennium', c1: '#1E3A8A', c2: '#0F172A', border: '#FACC15', hasTopArt: true, label: 'MILLEN' }
+      },
+      { id: 29, type: 'chance', name: 'Шанс', badge: 'Картка', barColor: '#EA580C', iconSpec: { id: 'chance', c1: '#F97316', c2: '#C2410C' } },
+      {
+        id: 30, type: 'prop', niche: 'sweets', name: 'ROSHEN', price: 3200, rent: 320, barColor: '#CA8A04',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Roshen_logo.svg?width=200',
+        domain: 'roshen.com',
+        iconSpec: { id: 'roshen', c1: '#B91C1C', c2: '#7F1D1D', border: '#FACC15', label: 'ROSHEN' }
+      },
+      { id: 31, type: 'tax', name: 'Розкіш', amount: 1500, badge: '-1 500 ₴', barColor: '#475569', iconSpec: { id: 'tax', c1: '#475569', c2: '#1E293B' } },
+      { id: 32, type: 'gotojail', name: "У В'ЯЗНИЦЮ", badge: 'Арешт', barColor: '#DC2626', iconSpec: { id: 'gotojail', c1: '#DC2626', c2: '#7F1D1D' } },
+
+      // LEFT COLUMN (33..39, Bottom -> Top) — Center is index 36 (Transport #4)
+      {
+        id: 33, type: 'prop', niche: 'banks', name: 'Ощадбанк', price: 3400, rent: 350, barColor: '#0284C7',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Oschadbank_logo.svg?width=200',
+        domain: 'oschadbank.ua',
+        iconSpec: { id: 'oschad', c1: '#007A3D', c2: '#004723' }
+      },
+      {
+        id: 34, type: 'prop', niche: 'banks', name: 'ПриватБанк', price: 3600, rent: 380, barColor: '#0284C7',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/PrivatBank_logo.svg?width=200',
+        domain: 'privatbank.ua',
+        iconSpec: { id: 'privat', c1: '#56B849', c2: '#2E7D25' }
+      },
+      {
+        id: 35, type: 'prop', niche: 'banks', name: 'Monobank', price: 3800, rent: 410, barColor: '#0284C7',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Monobank_logo.png?width=200',
+        domain: 'monobank.ua',
+        iconSpec: { id: 'monobank', c1: '#18181B', c2: '#09090B', hasTopArt: true, label: 'mono' }
+      },
+      {
+        id: 36, type: 'prop', niche: 'transport', name: 'Бориспіль', price: 2000, rent: 250, barColor: '#334155',
+        domain: 'kbp.aero',
+        iconSpec: { id: 'kbp', c1: '#FFFFFF', c2: '#E2E8F0', border: '#0057B7', textColor: '#003366', hasTopArt: true, label: 'KBP' }
+      },
+      {
+        id: 37, type: 'prop', niche: 'energy', name: 'Укренерго', price: 4000, rent: 440, barColor: '#1D4ED8',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/LOGOUKRENERGO_NEV-%D1%83%D0%BA%D1%80-1.png?width=200',
+        domain: 'ua.energy',
+        iconSpec: { id: 'ukrenergo', c1: '#0055AA', c2: '#002B57', hasTopArt: true, label: 'УЕ' }
+      },
+      {
+        id: 38, type: 'prop', niche: 'energy', name: 'ДТЕК', price: 4200, rent: 480, barColor: '#1D4ED8',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/DTEK_logo.svg?width=200',
+        domain: 'dtek.com',
+        iconSpec: { id: 'dtek', c1: '#FACC15', c2: '#EAB308', textColor: '#111827', hasTopArt: true, label: 'ДТЕК' }
+      },
+      {
+        id: 39, type: 'prop', niche: 'energy', name: 'Нафтогаз', price: 4500, rent: 540, barColor: '#1D4ED8',
+        logoUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Naftogaz_of_Ukraine_logo.svg?width=200',
+        domain: 'naftogaz.com',
+        iconSpec: { id: 'naftogaz', c1: '#0057B7', c2: '#003875', hasTopArt: true, label: 'НГ' }
+      }
+    ];
+
+    const CHANCE_CARDS = [
+      { text: 'Новорічний державний грант на розвиток бізнесу! Отримайте +1 500 ₴.', delta: 1500 },
+      { text: 'Вдалий святковий контракт із логістичним хабом! Отримайте +1 000 ₴.', delta: 1000 },
+      { text: 'Антимонопольна перевірка мережі. Сплатіть штраф -800 ₴.', delta: -800 },
+      { text: 'Термінова модернізація обладнання. Витрати -1 000 ₴.', delta: -1000 },
+      { text: 'Вирушайте прямо на СТАРТ та отримайте +2 000 ₴!', moveTo: 0, bonus: 2000 },
+      { text: 'Відрядження на криптобіржу КАЗИНО · BTC!', moveTo: 20 }
+    ];
+
+    const CHEST_CARDS = [
+      { text: 'Різдвяні дивіденди від українських акцій! Отримайте +1 200 ₴.', delta: 1200 },
+      { text: 'Повернення податку на прибуток: +900 ₴.', delta: 900 },
+      { text: 'Благодійний зимовий внесок у фонд відновлення: -700 ₴.', delta: -700 },
+      { text: 'Оплата річної страховки активів: -900 ₴.', delta: -900 }
+    ];
+
+    /* =========================================================================
+       4. PROFILE, LOBBY STATE & 120-SECOND RECONNECT MANAGER
+       ========================================================================= */
+    const STORAGE_KEY_PROFILE = 'monopoly_ua_profile_v6';
+    const STORAGE_KEY_RECONNECT = 'monopoly_ua_reconnect_v6';
+
+    let userProfile = loadUserProfile();
+    let selectedRoomMode = 'local';
+    let gameState = null;
+    let matchSessionId = 0;
+    let turnCountdownTimer = null;
+    let reconnectBannerTimer = null;
+
+    function loadUserProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROFILE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            playerId: parsed.playerId || ('plr_' + Math.random().toString(36).slice(2, 9)),
+            name: parsed.name || 'Lucius1',
+            avatar: parsed.avatar || '👑',
+            coins: typeof parsed.coins === 'number' ? parsed.coins : 1500,
+            xp: typeof parsed.xp === 'number' ? parsed.xp : 45,
+            ownedSkins: Array.isArray(parsed.ownedSkins) ? parsed.ownedSkins : ['👑', '🎄'],
+            dailyClaimed: parsed.dailyClaimed || false,
+            promoClaimed: parsed.promoClaimed || false
+          };
+        }
+      } catch (e) {}
+      return {
+        playerId: 'plr_' + Math.random().toString(36).slice(2, 9),
+        name: 'Lucius1',
+        avatar: '👑',
+        coins: 1500,
+        xp: 45,
+        ownedSkins: ['👑', '🎄'],
+        dailyClaimed: false,
+        promoClaimed: false
+      };
+    }
+
+    function saveUserProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(userProfile));
+      } catch (e) {}
+      renderLobbyHeader();
+    }
+
+    function showToast(msg, variant = '') {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      SoundFX.playNotify();
+      const card = document.createElement('div');
+      card.className = 'toast-card ' + variant;
+      card.textContent = msg;
+      stack.appendChild(card);
+      setTimeout(() => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(18px)';
+        card.style.transition = 'all 0.22s ease';
+        setTimeout(() => card.remove(), 240);
+      }, 3400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function renderLobbyHeader() {
+      document.getElementById('ui-coins').textContent = userProfile.coins.toLocaleString('uk-UA');
+      const shopCoins = document.getElementById('shop-coins-label');
+      if (shopCoins) shopCoins.textContent = userProfile.coins.toLocaleString('uk-UA');
+
+      const lvl = Math.floor(userProfile.xp / 100) + 1;
+      const curXp = userProfile.xp % 100;
+      document.getElementById('ui-lvl').textContent = lvl;
+      document.getElementById('ui-xp-text').textContent = `${curXp}/100`;
+      document.getElementById('ui-xp-bar').style.width = `${curXp}%`;
+      document.getElementById('ui-profile-avatar').textContent = userProfile.avatar;
+      document.getElementById('ui-profile-name').textContent = userProfile.name;
+    }
+
+    function toggleBackgroundMusic() {
+      const on = ChillMusic.toggle();
+      const label = on ? '🎵 Музика: УВІМК' : '🎵 Музика: ВИМК';
+      document.getElementById('btn-music-lobby').textContent = label;
+      document.getElementById('btn-music-game').textContent = label;
+      showToast(on ? 'Чілова фонова музика увімкнена' : 'Фонова музика вимкнена');
+    }
+
+    function toggleSoundEffects() {
+      const on = SoundFX.toggle();
+      const label = on ? '🔊 Звук: УВІМК' : '🔊 Звук: ВИМК';
+      document.getElementById('btn-sfx-lobby').textContent = label;
+      document.getElementById('btn-sfx-game').textContent = label;
+      if (on) SoundFX.playClick();
+      showToast(on ? 'Звукові ефекти увімкнено' : 'Звукові ефекти вимкнено');
+    }
+
+    function switchLobbyTab(tab) {
+      ['play', 'shop', 'top'].forEach((t) => {
+        document.getElementById(`lobby-tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'shop') renderShopItems();
+      if (tab === 'top') renderNicheDirectory();
+    }
+
+    function claimDailyBonus() {
+      if (userProfile.dailyClaimed) {
+        showToast('Святковий щоденний бонус уже отримано сьогодні!', 'warn');
+        return;
+      }
+      userProfile.dailyClaimed = true;
+      userProfile.coins += 300;
+      userProfile.xp += 20;
+      saveUserProfile();
+      SoundFX.playCoin();
+      showToast('Отримано зимовий бонус: +300 🪙 та +20 XP!');
+    }
+
+    function claimPromoBonus() {
+      if (userProfile.promoClaimed) {
+        showToast('Новорічний подарунок уже забрано на вашому акаунті!', 'warn');
+        return;
+      }
+      userProfile.promoClaimed = true;
+      userProfile.coins += 500;
+      userProfile.xp += 35;
+      saveUserProfile();
+      SoundFX.playCoin();
+      showToast('🎄 Новорічний подарунок активовано! Нараховано +500 🪙');
+    }
+
+    function openProfileModal() {
+      document.getElementById('profile-input-name').value = userProfile.name;
+      const avatars = ['👑', '🎄', '🎅', '🦌', '⛄', '🦁', '🚀', '💎', '🦊', '🦅', '🔥', '🏆'];
+      const grid = document.getElementById('profile-avatar-grid');
+      grid.innerHTML = avatars.map((av) => `
+        <button type="button" onclick="selectProfileAvatar('${av}')"
+          style="font-size:20px; padding:8px; border-radius:10px; border:2px solid ${userProfile.avatar === av ? '#184E36' : '#CBBBA0'}; background:${userProfile.avatar === av ? '#DCFCE7' : '#FFFFFF'}; cursor:pointer;">
+          ${av}
+        </button>
+      `).join('');
+      openModal('modal-profile');
+    }
+
+    function selectProfileAvatar(av) {
+      userProfile.avatar = av;
+      openProfileModal();
+    }
+
+    function saveProfileChanges() {
+      const val = document.getElementById('profile-input-name').value.trim();
+      if (val.length >= 2) {
+        userProfile.name = val;
+      }
+      saveUserProfile();
+      closeModal('modal-profile');
+      showToast('Профіль успішно збережено!');
+    }
+
+    function renderQuests() {
+      const quests = [
+        { title: '🎄 Перший капітал', desc: 'Придбайте 3 українські компанії за партію', cur: 1, max: 3, reward: '+150 🪙' },
+        { title: '🚂 Зимовий експрес', desc: 'Зберіть 2 транспортні компанії (500 ₴ оренди)', cur: 0, max: 2, reward: '+250 🪙' },
+        { title: '₿ Криптотрейдер року', desc: 'Успішно закрийте угоду в Казино BTC', cur: 0, max: 1, reward: '+200 🪙' }
+      ];
+      document.getElementById('quests-list').innerHTML = quests.map((q) => `
+        <div class="parchment-quest-card">
+          <div class="quest-top">
+            <span>${q.title}</span>
+            <span style="color:#15803D;">${q.reward}</span>
+          </div>
+          <div class="quest-desc">${q.desc}</div>
+          <div class="quest-bar-row">
+            <div class="quest-progress"><div class="quest-progress-fill" style="width:${(q.cur / q.max) * 100}%"></div></div>
+            <span>${q.cur}/${q.max}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderShopItems() {
+      const items = [
+        { icon: '👑', name: 'Корона Гетьмана', price: 0 },
+        { icon: '🎄', name: 'Святкова Ялинка', price: 0 },
+        { icon: '🎅', name: 'Святий Миколай', price: 350 },
+        { icon: '🦌', name: 'Різдвяний Олень', price: 450 },
+        { icon: '⛄', name: 'Сніговик Карпат', price: 300 },
+        { icon: '🦁', name: 'Золотий Лев', price: 500 },
+        { icon: '🚀', name: 'Ракета SpaceUA', price: 650 },
+        { icon: '💎', name: 'Діамант Магната', price: 900 }
+      ];
+      document.getElementById('shop-items-grid').innerHTML = items.map((it) => {
+        const owned = userProfile.ownedSkins.includes(it.icon);
+        return `
+          <div style="background:var(--parchment); color:var(--ink-dark); border:1.5px solid var(--parchment-border); border-radius:12px; padding:14px; text-align:center;">
+            <div style="font-size:36px; margin-bottom:6px;">${it.icon}</div>
+            <div style="font-weight:800; font-size:13px; margin-bottom:4px;">${it.name}</div>
+            <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:10px;">${owned ? 'У вашій колекції' : it.price + ' 🪙'}</div>
+            <button class="${owned ? 'btn-header' : 'btn-gold'}" style="width:100%;" onclick="buyOrEquipSkin('${it.icon}', ${it.price})">
+              ${owned ? (userProfile.avatar === it.icon ? '✓ Обрано' : 'Обрати') : 'Придбати'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyOrEquipSkin(icon, price) {
+      if (userProfile.ownedSkins.includes(icon)) {
+        userProfile.avatar = icon;
+        saveUserProfile();
+        renderShopItems();
+        showToast(`Фішку ${icon} встановлено як основну!`);
+        return;
+      }
+      if (userProfile.coins < price) {
+        showToast('Недостатньо монет 🪙 для покупки!', 'danger');
+        return;
+      }
+      userProfile.coins -= price;
+      userProfile.ownedSkins.push(icon);
+      userProfile.avatar = icon;
+      saveUserProfile();
+      renderShopItems();
+      SoundFX.playBuy();
+      showToast(`Придбано та обрано святкову фішку ${icon}!`);
+    }
+
+    function renderNicheDirectory() {
+      const grouped = {};
+      BOARD_TILES.filter((t) => t.type === 'prop').forEach((t) => {
+        if (!grouped[t.niche]) grouped[t.niche] = [];
+        grouped[t.niche].push(t);
+      });
+
+      document.getElementById('niche-directory-grid').innerHTML = Object.entries(grouped).map(([key, list]) => {
+        const meta = NICHES_META[key] || { name: key, color: '#334155' };
+        return `
+          <div style="background:var(--parchment); color:var(--ink-dark); border:1.5px solid var(--parchment-border); border-radius:12px; overflow:hidden;">
+            <div style="background:${meta.color}; color:#FFFFFF; padding:8px 12px; font-weight:900; font-size:12px;">
+              ${meta.name}
+            </div>
+            <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+              ${list.map((c) => `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #DDD2BC; padding-bottom:6px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <img src="${getTileImageSrc(c)}" onerror="handleTileLogoError(this, ${c.id})" onload="handleTileLogoLoad(this, ${c.id})" style="width:28px; height:24px; object-fit:contain; background:#FFFFFF; border-radius:5px; border:1px solid #CBBBA0; padding:2px;" />
+                    <strong style="font-size:12.5px;">${c.name}</strong>
+                  </div>
+                  <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:800; color:#15803D;">${c.price.toLocaleString('uk-UA')} ₴</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLobbyChatAndRooms() {
+      const chatBox = document.getElementById('lobby-chat-messages');
+      chatBox.innerHTML = `
+        <div><b style="color:#184E36;">Тарас:</b> З прийдешніми святами! Хто за дерев'яний стіл на 15 000 ₴?</div>
+        <div><b style="color:#B45309;">Софія:</b> Залітайте в швидку партію, збираю 4 транспортні компанії!</div>
+        <div><b style="color:#1D4ED8;">Система:</b> У разі вильоту діє реконект 120 секунд — прогрес зберігається.</div>
+      `;
+
+      const demoRooms = [
+        { code: 'NY2027', host: 'Тарас', mode: '3 гравці · Стандарт 15 000 ₴', players: '1/3' },
+        { code: 'LVIV1', host: 'Софія', mode: '4 гравці · Магнат 25 000 ₴', players: '2/4' }
+      ];
+      document.getElementById('open-rooms-list').innerHTML = demoRooms.map((r) => `
+        <div class="room-row-parchment">
+          <div>
+            <div style="font-weight:800; font-size:12.5px;">Стіл <span style="font-family:'JetBrains Mono',monospace; color:#184E36;">#${r.code}</span> · Хост: ${r.host}</div>
+            <div style="font-size:11px; color:var(--ink-muted);">${r.mode}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:11.5px; font-weight:800;">${r.players}</span>
+            <button class="btn-gold" style="padding:6px 12px;" onclick="quickStartDemoRoom('${r.host}')">Сісти за стіл</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function sendLobbyChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('lobby-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById('lobby-chat-messages');
+      const line = document.createElement('div');
+      line.innerHTML = `<b style="color:#184E36;">${escapeHtml(userProfile.name)}:</b> ${escapeHtml(text)}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+      input.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ---------------- 120-SECOND RECONNECT PERSISTENCE ---------------- */
+    function saveReconnectSnapshot() {
+      if (!gameState || gameState.phase === 'ENDED') return;
+      try {
+        const payload = {
+          savedAt: Date.now(),
+          expiresAt: Date.now() + 120000,
+          gameState
+        };
+        localStorage.setItem(STORAGE_KEY_RECONNECT, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function checkReconnectBanner() {
+      if (reconnectBannerTimer) clearInterval(reconnectBannerTimer);
+      const banner = document.getElementById('reconnect-banner');
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECONNECT);
+        if (!raw) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const data = JSON.parse(raw);
+        if (!data || !data.gameState || Date.now() >= data.expiresAt) {
+          localStorage.removeItem(STORAGE_KEY_RECONNECT);
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        const updateTimer = () => {
+          const left = Math.max(0, Math.ceil((data.expiresAt - Date.now()) / 1000));
+          document.getElementById('reconnect-banner-timer').textContent = left;
+          if (left <= 0) {
+            clearInterval(reconnectBannerTimer);
+            localStorage.removeItem(STORAGE_KEY_RECONNECT);
+            banner.classList.add('hidden');
+          }
+        };
+        updateTimer();
+        reconnectBannerTimer = setInterval(updateTimer, 1000);
+      } catch (e) {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function reconnectToSavedMatch() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RECONNECT);
+        if (!raw) {
+          showToast('Час для реконекту (120 с) вичерпано', 'warn');
+          checkReconnectBanner();
+          return;
+        }
+        const data = JSON.parse(raw);
+        if (!data || Date.now() >= data.expiresAt) {
+          localStorage.removeItem(STORAGE_KEY_RECONNECT);
+          checkReconnectBanner();
+          showToast('Час для реконекту (120 с) вичерпано', 'warn');
+          return;
+        }
+        matchSessionId++;
+        gameState = data.gameState;
+        gameState.isRolling = false;
+        gameState.isMoving = false;
+        const me = gameState.players.find((p) => p.playerId === userProfile.playerId);
+        if (me) {
+          me.disconnectedUntil = null;
+          addGameLog(`⚡ ${me.name} успішно повернувся у партію (реконект)!`);
+        }
+        showGameScreen();
+        renderAllGameUI();
+        startTurnTimerLoop();
+        showToast('Успішний реконект у партію!');
+      } catch (e) {
+        showToast('Не вдалося відновити партію', 'danger');
+      }
+    }
+
+    function discardReconnectSession() {
+      localStorage.removeItem(STORAGE_KEY_RECONNECT);
+      checkReconnectBanner();
+      showToast('Збережену сесію закрито');
+    }
+
+    /* =========================================================================
+       5. PEERJS SAFE ONLINE MULTIPLAYER & ROOM CREATION
+       ========================================================================= */
+    const OnlineNet = {
+      peer: null,
+      isHost: false,
+      roomCode: null,
+      connections: [],
+      hostConn: null,
+      lobbyRoster: []
+    };
+
+    function isWebSocketAllowedInEnv() {
+      try {
+        if (window.location.protocol === 'blob:' || window.location.protocol === 'data:') return false;
+        return typeof WebSocket !== 'undefined';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function openCreateRoomModal() {
+      selectRoomMode('local');
+      openModal('modal-create-room');
+    }
+
+    function selectRoomMode(mode) {
+      selectedRoomMode = mode;
+      document.getElementById('mode-btn-local').classList.toggle('selected', mode === 'local');
+      document.getElementById('mode-btn-online').classList.toggle('selected', mode === 'online');
+    }
+
+    function handleCreateRoomSubmit() {
+      const count = parseInt(document.getElementById('create-player-count').value, 10) || 3;
+      const startCash = parseInt(document.getElementById('create-start-cash').value, 10) || 15000;
+      closeModal('modal-create-room');
+
+      if (selectedRoomMode === 'local') {
+        startMatchWithConfig({
+          roomCode: 'LOCAL',
+          isOnline: false,
+          maxPlayers: count,
+          startCash,
+          humanRoster: [{ playerId: userProfile.playerId, name: userProfile.name, avatar: userProfile.avatar }]
+        });
+      } else {
+        createOnlineRoom(count, startCash);
+      }
+    }
+
+    function quickStartDemoRoom(hostName) {
+      startMatchWithConfig({
+        roomCode: 'WINTER',
+        isOnline: false,
+        maxPlayers: 3,
+        startCash: 15000,
+        humanRoster: [{ playerId: userProfile.playerId, name: userProfile.name, avatar: userProfile.avatar }],
+        customBotNames: [hostName, 'Олена']
+      });
+    }
+
+    function createOnlineRoom(maxPlayers, startCash) {
+      const code = generateRoomCode();
+      OnlineNet.isHost = true;
+      OnlineNet.roomCode = code;
+      OnlineNet.connections = [];
+      OnlineNet.lobbyRoster = [{
+        playerId: userProfile.playerId,
+        name: userProfile.name,
+        avatar: userProfile.avatar,
+        maxPlayers,
+        startCash
+      }];
+
+      document.getElementById('online-wait-code').textContent = code;
+      renderOnlineWaitRoster();
+      openModal('modal-online-wait');
+
+      if (!isWebSocketAllowedInEnv() || typeof Peer === 'undefined') {
+        showToast(`Кімната #${code} створена (у пісочниці доступний старт із AI-ботами)`, 'warn');
+        return;
+      }
+
+      try {
+        if (OnlineNet.peer) OnlineNet.peer.destroy();
+        OnlineNet.peer = new Peer('monopoly-ua-' + code);
+        OnlineNet.peer.on('error', () => {
+          showToast('Онлайн-сервер недоступний у цьому вікні — можна стартувати з AI', 'warn');
+        });
+        OnlineNet.peer.on('connection', (conn) => {
+          OnlineNet.connections.push(conn);
+          conn.on('data', (msg) => handleHostReceivedData(conn, msg));
+          conn.on('close', () => handleGuestDisconnected(conn));
+        });
+      } catch (err) {
+        showToast('Локальний режим кімнати активовано', 'warn');
+      }
+    }
+
+    function renderOnlineWaitRoster() {
+      const box = document.getElementById('online-wait-players');
+      box.innerHTML = OnlineNet.lobbyRoster.map((p, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#FFFFFF; border:1.5px solid #CBBBA0; border-radius:9px; padding:8px 12px;">
+          <span>${p.avatar} <b>${escapeHtml(p.name)}</b> ${idx === 0 ? '(Хост)' : ''}</span>
+          <span style="font-size:11px; color:#15803D; font-weight:800;">Готовий</span>
+        </div>
+      `).join('');
+    }
+
+    function launchOnlineMatch() {
+      const meta = OnlineNet.lobbyRoster[0] || { maxPlayers: 3, startCash: 15000 };
+      closeModal('modal-online-wait');
+      startMatchWithConfig({
+        roomCode: OnlineNet.roomCode,
+        isOnline: true,
+        maxPlayers: meta.maxPlayers,
+        startCash: meta.startCash,
+        humanRoster: OnlineNet.lobbyRoster
+      });
+      broadcastStateToGuests();
+    }
+
+    function cancelOnlineRoom() {
+      if (OnlineNet.peer) {
+        try { OnlineNet.peer.destroy(); } catch (e) {}
+        OnlineNet.peer = null;
+      }
+      closeModal('modal-online-wait');
+    }
+
+    function joinRoomByCode() {
+      const code = document.getElementById('join-room-code-input').value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('Введіть коректний код кімнати!', 'warn');
+        return;
+      }
+      if (!isWebSocketAllowedInEnv() || typeof Peer === 'undefined') {
+        showToast('P2P-підключення працює на опублікованому домені (Vercel)', 'warn');
+        return;
+      }
+      try {
+        OnlineNet.isHost = false;
+        OnlineNet.roomCode = code;
+        if (OnlineNet.peer) OnlineNet.peer.destroy();
+        OnlineNet.peer = new Peer();
+        OnlineNet.peer.on('open', () => {
+          const conn = OnlineNet.peer.connect('monopoly-ua-' + code);
+          OnlineNet.hostConn = conn;
+          conn.on('open', () => {
+            conn.send({
+              type: 'HELLO',
+              playerId: userProfile.playerId,
+              name: userProfile.name,
+              avatar: userProfile.avatar
+            });
+            showToast(`Підключено до кімнати #${code}!`);
+          });
+          conn.on('data', (msg) => {
+            if (msg.type === 'STATE_SYNC' && msg.state) {
+              gameState = msg.state;
+              showGameScreen();
+              renderAllGameUI();
+            }
+          });
+          conn.on('error', () => showToast('Не вдалося знайти кімнату #' + code, 'danger'));
+        });
+      } catch (e) {
+        showToast('Помилка підключення до кімнати', 'danger');
+      }
+    }
+
+    function handleHostReceivedData(conn, msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'HELLO') {
+        conn.playerId = msg.playerId;
+        if (gameState) {
+          const reconnectingPlayer = gameState.players.find((p) => p.playerId === msg.playerId);
+          if (reconnectingPlayer && reconnectingPlayer.disconnectedUntil && Date.now() < reconnectingPlayer.disconnectedUntil) {
+            reconnectingPlayer.disconnectedUntil = null;
+            addGameLog(`⚡ ${reconnectingPlayer.name} перепідключився до кімнати!`);
+            renderAllGameUI();
+            broadcastStateToGuests();
+            return;
+          }
+        }
+        if (!OnlineNet.lobbyRoster.some((p) => p.playerId === msg.playerId)) {
+          OnlineNet.lobbyRoster.push({ playerId: msg.playerId, name: msg.name, avatar: msg.avatar });
+          renderOnlineWaitRoster();
+        }
+      } else if (msg.type === 'ACTION' && gameState) {
+        const actorIdx = gameState.players.findIndex((p) => p.playerId === msg.playerId);
+        if (actorIdx !== -1) {
+          processGameActionAsHost(actorIdx, msg.action, msg.payload);
+        }
+      }
+    }
+
+    function handleGuestDisconnected(conn) {
+      if (!gameState || !conn.playerId) return;
+      const plr = gameState.players.find((p) => p.playerId === conn.playerId);
+      if (plr && !plr.bankrupt) {
+        plr.disconnectedUntil = Date.now() + 120000;
+        addGameLog(`🔌 ${plr.name} втратив зв'язок. Дається 120 с на реконект!`);
+        renderPlayerSlots();
+        broadcastStateToGuests();
+      }
+    }
+
+    function broadcastStateToGuests() {
+      if (!OnlineNet.isHost || !gameState) return;
+      OnlineNet.connections.forEach((c) => {
+        if (c && c.open) {
+          c.send({ type: 'STATE_SYNC', state: gameState });
+        }
+      });
+    }
+
+    function copyRoomInvite() {
+      const code = (gameState && gameState.roomCode) || OnlineNet.roomCode || 'LOCAL';
+      const temp = document.createElement('textarea');
+      temp.value = `Приєднуйся до Монополії UA! Код кімнати: ${code}`;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(temp);
+      showToast(`Код кімнати #${code} скопійовано!`);
+    }
+
+    /* =========================================================================
+       6. CORE GAME ENGINE: 13x9 RECTANGULAR GRID, 3 DOUBLES -> JAIL, 15 000 ₴
+       ========================================================================= */
+    const PLAYER_COLORS = ['#F59E0B', '#0EA5E9', '#EC4899', '#10B981', '#8B5CF6'];
+    const AI_BOT_PRESETS = [
+      { name: 'Тарас (AI)', avatar: '🦁' },
+      { name: 'Софія (AI)', avatar: '🦊' },
+      { name: 'Богдан (AI)', avatar: '🦅' },
+      { name: 'Олена (AI)', avatar: '💎' }
+    ];
+
+    function startMatchWithConfig({ roomCode, isOnline, maxPlayers, startCash, humanRoster, customBotNames }) {
+      matchSessionId++;
+      const players = [];
+
+      humanRoster.forEach((h, idx) => {
+        players.push({
+          slot: idx,
+          playerId: h.playerId,
+          name: h.name,
+          avatar: h.avatar,
+          color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+          isAI: false,
+          cash: startCash,
+          pos: 0,
+          inJail: false,
+          jailTurns: 0,
+          consecutiveDoubles: 0,
+          hasRolled: false,
+          canRollAgain: false,
+          hasCredit: false,
+          bankrupt: false,
+          disconnectedUntil: null
+        });
+      });
+
+      let botCursor = 0;
+      while (players.length < maxPlayers) {
+        const idx = players.length;
+        const preset = AI_BOT_PRESETS[botCursor % AI_BOT_PRESETS.length];
+        const botName = customBotNames && customBotNames[botCursor]
+          ? `${customBotNames[botCursor]} (AI)`
+          : preset.name;
+        botCursor++;
+        players.push({
+          slot: idx,
+          playerId: 'ai_' + idx,
+          name: botName,
+          avatar: preset.avatar,
+          color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+          isAI: true,
+          cash: startCash,
+          pos: 0,
+          inJail: false,
+          jailTurns: 0,
+          consecutiveDoubles: 0,
+          hasRolled: false,
+          canRollAgain: false,
+          hasCredit: false,
+          bankrupt: false,
+          disconnectedUntil: null
+        });
+      }
+
+      gameState = {
+        roomCode,
+        isOnline,
+        round: 1,
+        turnIndex: 0,
+        turnSecondsLeft: 60,
+        phase: 'ACTIVE',
+        isRolling: false,
+        isMoving: false,
+        dice: [1, 1],
+        owners: {},
+        stars: {},
+        players,
+        logs: [
+          `Партія розпочалася! Стартовий капітал: ${startCash.toLocaleString('uk-UA')} ₴.`,
+          `Першим ходить ${players[0].name}.`
+        ]
+      };
+
+      showGameScreen();
+      renderAllGameUI();
+      saveReconnectSnapshot();
+      startTurnTimerLoop();
+
+      if (players[0].isAI) {
+        scheduleAITurn(matchSessionId);
+      }
+    }
+
+    function showGameScreen() {
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('game-room-badge').textContent = `Кімната: ${gameState ? gameState.roomCode : 'LOCAL'}`;
+      build3DDiceFaces();
+      renderBoardGrid();
+      requestAnimationFrame(() => updateTokensPosition(false));
+    }
+
+    function confirmReturnLobby() {
+      matchSessionId++;
+      if (turnCountdownTimer) {
+        clearInterval(turnCountdownTimer);
+        turnCountdownTimer = null;
+      }
+      SoundFX.stopAll();
+      saveReconnectSnapshot();
+      gameState = null;
+
+      closeModal('modal-property');
+      closeModal('modal-credit');
+      closeModal('modal-trade');
+      closeModal('modal-btc-casino');
+
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+      checkReconnectBanner();
+      showToast('Ви вийшли в лобі. Звуки партії зупинено, реконект доступний 120 с.');
+    }
+
+    /* ---------------- 13x9 RECTANGULAR CLOCKWISE COORDINATE MAP ---------------- */
+    function getGridCoords(idx) {
+      if (idx >= 0 && idx <= 12) {
+        return { row: 1, col: idx + 1 };
+      }
+      if (idx >= 13 && idx <= 19) {
+        return { row: idx - 11, col: 13 };
+      }
+      if (idx >= 20 && idx <= 32) {
+        return { row: 9, col: 33 - idx };
+      }
+      return { row: 41 - idx, col: 1 };
+    }
+
+    function renderBoardGrid() {
+      const grid = document.getElementById('monopoly-grid');
+      if (!grid) return;
+      grid.querySelectorAll('.board-tile').forEach((el) => el.remove());
+
+      BOARD_TILES.forEach((tile) => {
+        const coords = getGridCoords(tile.id);
+        const div = document.createElement('div');
+        const isCorner = tile.id === 0 || tile.id === 12 || tile.id === 20 || tile.id === 32;
+        div.className = 'board-tile' + (isCorner ? ' corner-tile' : '') + (tile.type === 'casino' ? ' casino-corner' : '');
+        div.style.gridRow = coords.row;
+        div.style.gridColumn = coords.col;
+        div.dataset.tileId = tile.id;
+        div.onclick = () => onBoardTileClick(tile.id);
+
+        const headerText = tile.type === 'prop'
+          ? `${tile.price.toLocaleString('uk-UA')} ₴`
+          : (tile.badge || '');
+
+        const ownerIdx = gameState && gameState.owners[tile.id] !== undefined ? gameState.owners[tile.id] : null;
+        const ownerColor = ownerIdx !== null && gameState.players[ownerIdx] ? gameState.players[ownerIdx].color : null;
+        const starCount = (gameState && gameState.stars[tile.id]) || 0;
+
+        div.innerHTML = `
+          <div class="tile-header-bar" style="background:${tile.barColor};">${headerText}</div>
+          ${starCount > 0 ? `<div class="tile-stars-badge">${'★'.repeat(starCount)}</div>` : ''}
+          <div class="tile-emblem-wrap">
+            <img class="tile-emblem-img" src="${getTileImageSrc(tile)}" alt="${escapeHtml(tile.name)}"
+                 onerror="handleTileLogoError(this, ${tile.id})" onload="handleTileLogoLoad(this, ${tile.id})" />
+          </div>
+          <div class="tile-title">${escapeHtml(tile.name)}</div>
+          ${ownerColor ? `<div class="tile-owner-stripe" style="background:${ownerColor};"></div>` : ''}
+        `;
+
+        grid.appendChild(div);
+      });
+    }
+
+    function renderAllGameUI() {
+      if (!gameState) return;
+      renderBoardGrid();
+      renderPlayerSlots();
+      renderGameLogs();
+      updateArenaControls();
+      requestAnimationFrame(() => updateTokensPosition(false));
+    }
+
+    function renderPlayerSlots() {
+      const container = document.getElementById('player-slots-container');
+      if (!container || !gameState) return;
+      document.getElementById('game-round-pill').textContent = `Раунд ${gameState.round}`;
+
+      const mySlot = getMyPlayerIndex();
+      let html = '';
+
+      for (let i = 0; i < 5; i++) {
+        const p = gameState.players[i];
+        if (!p) {
+          html += `
+            <div class="player-slot-empty">
+              <div>СЛОТ #${i + 1}</div>
+              <div style="font-size:9.5px; opacity:0.75; margin-top:2px;">Вільне місце за столом</div>
+            </div>
+          `;
+          continue;
+        }
+
+        const isActive = gameState.turnIndex === i && !p.bankrupt;
+        const ownedIds = Object.keys(gameState.owners)
+          .map(Number)
+          .filter((tid) => gameState.owners[tid] === i);
+
+        const propsHtml = ownedIds.length > 0
+          ? ownedIds.map((tid) => `<span class="prop-mini-chip" style="background:${BOARD_TILES[tid].barColor};" title="${BOARD_TILES[tid].name}"></span>`).join('')
+          : `<span style="font-size:10px; color:var(--ink-muted);">Немає компаній</span>`;
+
+        let statusTag = '';
+        if (p.bankrupt) statusTag = `<span style="font-size:9.5px; color:#DC2626; font-weight:900;">БАНКРУТ</span>`;
+        else if (p.disconnectedUntil && Date.now() < p.disconnectedUntil) {
+          const sec = Math.max(0, Math.ceil((p.disconnectedUntil - Date.now()) / 1000));
+          statusTag = `<span style="font-size:9.5px; color:#D97706; font-weight:900;">🔌 ${sec}с</span>`;
+        } else if (p.inJail) {
+          statusTag = `<span style="font-size:9.5px; color:#DC2626; font-weight:900;">🔒 В'ЯЗНИЦЯ</span>`;
+        } else if (isActive) {
+          statusTag = `<span style="background:#F59E0B; color:#181C1A; font-size:9px; font-weight:900; padding:1px 6px; border-radius:4px;">ХІД</span>`;
+        }
+
+        const actionBtn = i === mySlot
+          ? `<button class="slot-action-btn credit-btn" onclick="openCreditModal()">🏦 Кредит</button>`
+          : `<button class="slot-action-btn" onclick="openTradeModal(${i})" ${p.bankrupt ? 'disabled' : ''}>⇄ Обмін</button>`;
+
+        html += `
+          <div class="player-slot-card ${isActive ? 'active-turn' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
+            <div class="slot-top-row">
+              <div class="slot-identity">
+                <div class="slot-token-dot" style="background:${p.color};">${p.avatar}</div>
+                <div style="min-width:0;">
+                  <div class="slot-name">${escapeHtml(p.name)}</div>
+                  <div class="slot-money">${p.cash.toLocaleString('uk-UA')} ₴</div>
+                </div>
+              </div>
+              ${statusTag}
+            </div>
+            <div class="slot-props-dots">${propsHtml}</div>
+            ${actionBtn}
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderGameLogs() {
+      const feed = document.getElementById('game-log-feed');
+      if (!feed || !gameState) return;
+      feed.innerHTML = gameState.logs.map((line) => `<div>• ${escapeHtml(line)}</div>`).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function addGameLog(text) {
+      if (!gameState) return;
+      gameState.logs.push(text);
+      if (gameState.logs.length > 60) gameState.logs.shift();
+      renderGameLogs();
+    }
+
+    function sendGameChat(e) {
+      e.preventDefault();
+      if (!gameState) return;
+      const input = document.getElementById('game-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      addGameLog(`💬 ${userProfile.name}: ${text}`);
+      input.value = '';
+      broadcastStateToGuests();
+    }
+
+    function updateArenaControls() {
+      if (!gameState) return;
+      const cur = gameState.players[gameState.turnIndex];
+      if (!cur) return;
+
+      document.getElementById('active-turn-avatar').textContent = cur.avatar;
+      document.getElementById('active-turn-name').textContent = cur.name;
+
+      const isMyTurn = isLocalPlayerTurn();
+      const busy = gameState.isRolling || gameState.isMoving || gameState.phase !== 'ACTIVE';
+
+      const rollBtn = document.getElementById('btn-roll-dice');
+      const endBtn = document.getElementById('btn-end-turn');
+
+      rollBtn.disabled = !isMyTurn || busy || (cur.hasRolled && !cur.canRollAgain);
+      endBtn.disabled = !isMyTurn || busy || !cur.hasRolled || cur.canRollAgain;
+
+      const statusPill = document.getElementById('dice-status-text');
+      if (gameState.isRolling) {
+        statusPill.textContent = 'Кубики у повітрі...';
+      } else if (cur.canRollAgain) {
+        statusPill.textContent = `Дубль! ${cur.name} кидає ще раз (${cur.consecutiveDoubles}/3)`;
+      } else if (!cur.hasRolled) {
+        statusPill.textContent = isMyTurn ? 'Натисніть «Кинути»' : `Хід гравця ${cur.name}`;
+      } else {
+        statusPill.textContent = `Випало: ${gameState.dice[0]} + ${gameState.dice[1]} = ${gameState.dice[0] + gameState.dice[1]}`;
+      }
+    }
+
+    function getMyPlayerIndex() {
+      if (!gameState) return 0;
+      const idx = gameState.players.findIndex((p) => p.playerId === userProfile.playerId);
+      return idx !== -1 ? idx : 0;
+    }
+
+    function isLocalPlayerTurn() {
+      if (!gameState) return false;
+      const cur = gameState.players[gameState.turnIndex];
+      return cur && !cur.isAI && cur.playerId === userProfile.playerId;
+    }
+
+    function startTurnTimerLoop() {
+      if (turnCountdownTimer) clearInterval(turnCountdownTimer);
+      turnCountdownTimer = setInterval(() => {
+        if (!gameState || gameState.phase !== 'ACTIVE') return;
+        if (!gameState.isRolling && !gameState.isMoving) {
+          gameState.turnSecondsLeft = Math.max(0, gameState.turnSecondsLeft - 1);
+          const mins = String(Math.floor(gameState.turnSecondsLeft / 60)).padStart(2, '0');
+          const secs = String(gameState.turnSecondsLeft % 60).padStart(2, '0');
+          const timerEl = document.getElementById('active-turn-timer');
+          if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+
+          if (gameState.turnSecondsLeft === 0 && (!gameState.isOnline || OnlineNet.isHost)) {
+            advanceToNextTurn();
+          }
+        }
+      }, 1000);
+    }
+
+    /* ---------------- 3D DICE BUILDER & 3-PHASE ANIMATION ---------------- */
+    function build3DDiceFaces() {
+      const pipLayouts = {
+        1: [4],
+        2: [2, 6],
+        3: [2, 4, 6],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+
+      ['die-cube-1', 'die-cube-2'].forEach((cubeId) => {
+        const cube = document.getElementById(cubeId);
+        if (!cube || cube.children.length > 0) return;
+        for (let face = 1; face <= 6; face++) {
+          const faceDiv = document.createElement('div');
+          faceDiv.className = `die-face f${face}`;
+          for (let cell = 0; cell < 9; cell++) {
+            const dot = document.createElement('span');
+            if (pipLayouts[face].includes(cell)) {
+              dot.className = 'pip' + (face === 1 ? ' red' : '');
+            }
+            faceDiv.appendChild(dot);
+          }
+          cube.appendChild(faceDiv);
+        }
+      });
+    }
+
+    function setDieCubeFace(cubeEl, val) {
+      const rotations = {
+        1: 'rotateX(0deg) rotateY(0deg)',
+        2: 'rotateX(0deg) rotateY(-90deg)',
+        3: 'rotateX(-90deg) rotateY(0deg)',
+        4: 'rotateX(90deg) rotateY(0deg)',
+        5: 'rotateX(0deg) rotateY(90deg)',
+        6: 'rotateX(0deg) rotateY(180deg)'
+      };
+      cubeEl.style.transform = rotations[val] || rotations[1];
+    }
+
+    function animate3DDiceSequence(d1, d2, sessionAtStart) {
+      return new Promise((resolve) => {
+        const u1 = document.getElementById('die-unit-1');
+        const u2 = document.getElementById('die-unit-2');
+        const c1 = document.getElementById('die-cube-1');
+        const c2 = document.getElementById('die-cube-2');
+        const arena = document.getElementById('dice-arena-3d');
+
+        u1.className = 'die-unit phase-lift';
+        u2.className = 'die-unit phase-lift';
+        SoundFX.playDiceRoll5Sec();
+
+        setTimeout(() => {
+          if (sessionAtStart !== matchSessionId) return;
+          u1.className = 'die-unit phase-shake';
+          u2.className = 'die-unit phase-shake';
+        }, 1500);
+
+        setTimeout(() => {
+          if (sessionAtStart !== matchSessionId) return;
+          setDieCubeFace(c1, d1);
+          setDieCubeFace(c2, d2);
+          u1.className = 'die-unit phase-drop-knock';
+          u2.className = 'die-unit phase-drop-knock-alt';
+          if (arena) {
+            arena.classList.remove('impact-shake');
+            void arena.offsetWidth;
+            arena.classList.add('impact-shake');
+          }
+        }, 2500);
+
+        setTimeout(() => {
+          if (sessionAtStart !== matchSessionId) return;
+          u1.className = 'die-unit';
+          u2.className = 'die-unit';
+          resolve();
+        }, 4100);
+      });
+    }
+
+    /* ---------------- 3D TOKEN POSITIONING & STEP-BY-STEP MOVEMENT ---------------- */
+    function updateTokensPosition(hoppingPlayerIdx = false) {
+      const layer = document.getElementById('tokens-layer');
+      const grid = document.getElementById('monopoly-grid');
+      if (!layer || !grid || !gameState) return;
+
+      const gridRect = grid.getBoundingClientRect();
+      if (gridRect.width === 0 || gridRect.height === 0) return;
+
+      const byTile = {};
+      gameState.players.forEach((p, idx) => {
+        if (p.bankrupt) return;
+        if (!byTile[p.pos]) byTile[p.pos] = [];
+        byTile[p.pos].push(idx);
+      });
+
+      const offsets = [
+        { x: 0, y: 0 },
+        { x: -8, y: -6 },
+        { x: 8, y: -6 },
+        { x: -8, y: 7 },
+        { x: 8, y: 7 }
+      ];
+
+      gameState.players.forEach((p, idx) => {
+        let tokenEl = document.getElementById(`player-token-${idx}`);
+        if (p.bankrupt) {
+          if (tokenEl) tokenEl.remove();
+          return;
+        }
+        if (!tokenEl) {
+          tokenEl = document.createElement('div');
+          tokenEl.id = `player-token-${idx}`;
+          tokenEl.className = 'player-token-3d';
+          layer.appendChild(tokenEl);
+        }
+        tokenEl.style.background = p.color;
+        tokenEl.textContent = p.avatar;
+
+        const tileEl = grid.querySelector(`.board-tile[data-tile-id="${p.pos}"]`);
+        if (!tileEl) return;
+        const tileRect = tileEl.getBoundingClientRect();
+        const group = byTile[p.pos] || [idx];
+        const slotInGroup = group.indexOf(idx);
+        const off = group.length === 1 ? offsets[0] : offsets[(slotInGroup + 1) % offsets.length];
+
+        const centerX = (tileRect.left - gridRect.left) + tileRect.width / 2 + off.x;
+        const centerY = (tileRect.top - gridRect.top) + tileRect.height / 2 + off.y;
+
+        tokenEl.style.left = `${centerX}px`;
+        tokenEl.style.top = `${centerY}px`;
+
+        if (hoppingPlayerIdx === idx) {
+          tokenEl.classList.remove('hopping');
+          void tokenEl.offsetWidth;
+          tokenEl.classList.add('hopping');
+        }
+      });
+    }
+
+    function movePlayerStepByStep(playerIdx, steps, sessionAtStart) {
+      return new Promise((resolve) => {
+        let remaining = steps;
+        const stepInterval = setInterval(() => {
+          if (!gameState || sessionAtStart !== matchSessionId) {
+            clearInterval(stepInterval);
+            return;
+          }
+          const p = gameState.players[playerIdx];
+          if (!p || remaining <= 0) {
+            clearInterval(stepInterval);
+            resolve();
+            return;
+          }
+          p.pos = (p.pos + 1) % 40;
+          if (p.pos === 0) {
+            p.cash += 2000;
+            addGameLog(`🏁 ${p.name} пройшов СТАРТ та отримав +2 000 ₴!`);
+            SoundFX.playCoin();
+          } else {
+            SoundFX.playStep();
+          }
+          remaining--;
+          updateTokensPosition(playerIdx);
+        }, 220);
+      });
+    }
+
+    /* ---------------- ACTION DISPATCHER & TURN RESOLUTION ---------------- */
+    function dispatchGameAction(action, payload = {}) {
+      if (!gameState) return;
+      const myIdx = getMyPlayerIndex();
+      if (gameState.isOnline && !OnlineNet.isHost && OnlineNet.hostConn) {
+        OnlineNet.hostConn.send({ type: 'ACTION', playerId: userProfile.playerId, action, payload });
+        return;
+      }
+      processGameActionAsHost(myIdx, action, payload);
+    }
+
+    async function processGameActionAsHost(actorIdx, action, payload = {}) {
+      if (!gameState || gameState.phase !== 'ACTIVE') return;
+      const cur = gameState.players[gameState.turnIndex];
+
+      if (action === 'TAKE_CREDIT') {
+        const p = gameState.players[actorIdx];
+        if (!p || p.hasCredit) return;
+        p.hasCredit = true;
+        p.cash += 3000;
+        addGameLog(`🏦 ${p.name} взяв банківський кредит +3 000 ₴.`);
+        SoundFX.playCoin();
+        openCreditModal();
+        renderPlayerSlots();
+        saveReconnectSnapshot();
+        broadcastStateToGuests();
+        return;
+      }
+
+      if (action === 'REPAY_CREDIT') {
+        const p = gameState.players[actorIdx];
+        if (!p || !p.hasCredit || p.cash < 3500) {
+          showToast('Недостатньо коштів (потрібно 3 500 ₴)', 'warn');
+          return;
+        }
+        p.cash -= 3500;
+        p.hasCredit = false;
+        addGameLog(`✅ ${p.name} погасив банківський кредит (3 500 ₴).`);
+        SoundFX.playCoin();
+        openCreditModal();
+        renderPlayerSlots();
+        saveReconnectSnapshot();
+        broadcastStateToGuests();
+        return;
+      }
+
+      if (actorIdx !== gameState.turnIndex) return;
+      if (gameState.isRolling || gameState.isMoving) return;
+
+      if (action === 'SURRENDER') {
+        cur.bankrupt = true;
+        Object.keys(gameState.owners).forEach((tid) => {
+          if (gameState.owners[tid] === actorIdx) {
+            delete gameState.owners[tid];
+            delete gameState.stars[tid];
+          }
+        });
+        addGameLog(`🏳️ ${cur.name} здався та вибув із партії.`);
+        if (!checkVictoryCondition()) {
+          advanceToNextTurn();
+        }
+        return;
+      }
+
+      if (action === 'END_TURN') {
+        if (!cur.hasRolled || cur.canRollAgain) return;
+        advanceToNextTurn();
+        return;
+      }
+
+      if (action === 'ROLL') {
+        if (cur.hasRolled && !cur.canRollAgain) return;
+        const sessionAtStart = matchSessionId;
+        gameState.isRolling = true;
+        cur.canRollAgain = false;
+        updateArenaControls();
+
+        const d1 = Math.floor(Math.random() * 6) + 1;
+        const d2 = Math.floor(Math.random() * 6) + 1;
+        gameState.dice = [d1, d2];
+        const isDouble = d1 === d2;
+
+        await animate3DDiceSequence(d1, d2, sessionAtStart);
+        if (!gameState || sessionAtStart !== matchSessionId) return;
+
+        gameState.isRolling = false;
+        cur.hasRolled = true;
+        addGameLog(`🎲 ${cur.name} викинув ${d1} + ${d2} = ${d1 + d2}${isDouble ? ' (ДУБЛЬ!)' : ''}.`);
+
+        if (cur.inJail) {
+          if (isDouble) {
+            cur.inJail = false;
+            cur.jailTurns = 0;
+            cur.consecutiveDoubles = 0;
+            addGameLog(`🔓 ${cur.name} викинув дубль і вийшов із в'язниці!`);
+          } else {
+            cur.jailTurns++;
+            if (cur.jailTurns >= 3) {
+              cur.inJail = false;
+              cur.jailTurns = 0;
+              cur.cash -= 1000;
+              SoundFX.playTax();
+              addGameLog(`💸 ${cur.name} сплатив заставу 1 000 ₴ і вийшов із в'язниці.`);
+            } else {
+              SoundFX.playJail();
+              addGameLog(`🔒 ${cur.name} залишається у в'язниці (спроба ${cur.jailTurns}/3).`);
+              renderAllGameUI();
+              saveReconnectSnapshot();
+              broadcastStateToGuests();
+              return;
+            }
+          }
+        } else if (isDouble) {
+          cur.consecutiveDoubles = (cur.consecutiveDoubles || 0) + 1;
+          if (cur.consecutiveDoubles >= 3) {
+            sendPlayerToJail(actorIdx, '3 дублі поспіль — арешт за махінації!');
+            renderAllGameUI();
+            saveReconnectSnapshot();
+            broadcastStateToGuests();
+            return;
+          }
+          cur.canRollAgain = true;
+        } else {
+          cur.consecutiveDoubles = 0;
+        }
+
+        gameState.isMoving = true;
+        updateArenaControls();
+        await movePlayerStepByStep(actorIdx, d1 + d2, sessionAtStart);
+        if (!gameState || sessionAtStart !== matchSessionId) return;
+
+        gameState.isMoving = false;
+        resolveLandingOnTile(actorIdx, cur.pos);
+        renderAllGameUI();
+        saveReconnectSnapshot();
+        broadcastStateToGuests();
+      }
+    }
+
+    function sendPlayerToJail(playerIdx, reasonText) {
+      const p = gameState.players[playerIdx];
+      p.pos = 12;
+      p.inJail = true;
+      p.jailTurns = 0;
+      p.consecutiveDoubles = 0;
+      p.canRollAgain = false;
+      SoundFX.playJail();
+      addGameLog(`🚨 ${p.name}: ${reasonText}`);
+      updateTokensPosition(playerIdx);
+    }
+
+    function calculateTransportRent(ownerIdx) {
+      const transportCount = BOARD_TILES.filter(
+        (t) => t.niche === 'transport' && gameState.owners[t.id] === ownerIdx
+      ).length;
+      const table = { 1: 250, 2: 500, 3: 1000, 4: 2000 };
+      return table[transportCount] || 250;
+    }
+
+    function calculatePropertyRent(tile, ownerIdx) {
+      if (tile.niche === 'transport') {
+        return calculateTransportRent(ownerIdx);
+      }
+      const stars = gameState.stars[tile.id] || 0;
+      const nicheTiles = BOARD_TILES.filter((t) => t.niche === tile.niche);
+      const hasMonopoly = nicheTiles.every((t) => gameState.owners[t.id] === ownerIdx);
+      const base = hasMonopoly ? tile.rent * 2 : tile.rent;
+      return Math.round(base * (1 + stars * 0.75));
+    }
+
+    function resolveLandingOnTile(playerIdx, tileId) {
+      const p = gameState.players[playerIdx];
+      const tile = BOARD_TILES[tileId];
+      if (!p || !tile) return;
+
+      if (tile.type === 'start') {
+        return;
+      }
+
+      if (tile.type === 'gotojail') {
+        sendPlayerToJail(playerIdx, 'потрапив на клітинку «У В\'ЯЗНИЦЮ»!');
+        return;
+      }
+
+      if (tile.type === 'tax') {
+        p.cash -= tile.amount;
+        SoundFX.playTax();
+        addGameLog(`🧾 ${p.name} сплатив ${tile.name}: -${tile.amount.toLocaleString('uk-UA')} ₴.`);
+        checkPlayerBankruptcy(playerIdx);
+        return;
+      }
+
+      if (tile.type === 'chance' || tile.type === 'chest') {
+        SoundFX.playCard();
+        const deck = tile.type === 'chance' ? CHANCE_CARDS : CHEST_CARDS;
+        const card = deck[Math.floor(Math.random() * deck.length)];
+        addGameLog(`🃏 Картка «${tile.name}»: ${card.text}`);
+        if (typeof card.delta === 'number') {
+          p.cash += card.delta;
+          setTimeout(() => {
+            if (card.delta > 0) SoundFX.playCoin();
+            else SoundFX.playTax();
+          }, 260);
+          checkPlayerBankruptcy(playerIdx);
+        } else if (typeof card.moveTo === 'number') {
+          p.pos = card.moveTo;
+          if (card.bonus) {
+            p.cash += card.bonus;
+            setTimeout(() => SoundFX.playCoin(), 260);
+          }
+          updateTokensPosition(playerIdx);
+          if (card.moveTo === 20) {
+            resolveLandingOnTile(playerIdx, 20);
+          }
+        }
+        return;
+      }
+
+      if (tile.type === 'casino') {
+        SoundFX.playCasino();
+        addGameLog(`🎰 ${p.name} зайшов у КАЗИНО · ТРЕЙДИНГ БІТКОЇНА!`);
+        if (!p.isAI && p.playerId === userProfile.playerId) {
+          openBitcoinCasinoModal();
+        } else if (p.isAI) {
+          const stake = 1000;
+          if (p.cash >= stake) {
+            const win = Math.random() > 0.48;
+            if (win) {
+              p.cash += 950;
+              addGameLog(`📈 ${p.name} (AI) вгадав курс BTC і виграв +950 ₴!`);
+            } else {
+              p.cash -= 1000;
+              addGameLog(`📉 ${p.name} (AI) не вгадав курс BTC (-1 000 ₴).`);
+            }
+          }
+        }
+        return;
+      }
+
+      if (tile.type === 'prop') {
+        const ownerIdx = gameState.owners[tile.id];
+        if (ownerIdx === undefined) {
+          if (p.isAI) {
+            if (p.cash >= tile.price + 1500) {
+              p.cash -= tile.price;
+              gameState.owners[tile.id] = playerIdx;
+              SoundFX.playBuy();
+              addGameLog(`🏢 ${p.name} придбав «${tile.name}» за ${tile.price.toLocaleString('uk-UA')} ₴.`);
+            }
+          } else if (p.playerId === userProfile.playerId) {
+            openPropertyModal(tile.id, true);
+          }
+        } else if (ownerIdx !== playerIdx) {
+          const owner = gameState.players[ownerIdx];
+          if (owner && !owner.bankrupt && !owner.inJail) {
+            const rent = calculatePropertyRent(tile, ownerIdx);
+            p.cash -= rent;
+            owner.cash += rent;
+            SoundFX.playCoin();
+            addGameLog(`💸 ${p.name} сплатив оренду ${rent.toLocaleString('uk-UA')} ₴ гравцю ${owner.name} за «${tile.name}».`);
+            checkPlayerBankruptcy(playerIdx);
+          }
+        }
+      }
+    }
+
+    function checkPlayerBankruptcy(playerIdx) {
+      const p = gameState.players[playerIdx];
+      if (!p || p.bankrupt) return;
+      if (p.cash < 0) {
+        p.bankrupt = true;
+        Object.keys(gameState.owners).forEach((tid) => {
+          if (gameState.owners[tid] === playerIdx) {
+            delete gameState.owners[tid];
+            delete gameState.stars[tid];
+          }
+        });
+        SoundFX.playJail();
+        addGameLog(`💥 ${p.name} оголошений банкрутом! Усі його компанії повернуто на ринок.`);
+        checkVictoryCondition();
+      }
+    }
+
+    function checkVictoryCondition() {
+      if (!gameState) return false;
+      const alive = gameState.players.filter((p) => !p.bankrupt);
+      if (alive.length <= 1) {
+        gameState.phase = 'ENDED';
+        const winner = alive[0];
+        addGameLog(`🏆 ПЕРЕМОГА! ${winner ? winner.name : 'Гравець'} став монополістом України!`);
+        userProfile.coins += 250;
+        userProfile.xp += 50;
+        saveUserProfile();
+        localStorage.removeItem(STORAGE_KEY_RECONNECT);
+        SoundFX.playCoin();
+        showToast(`🏆 Переможець: ${winner ? winner.name : 'Гравець'}! (+250 🪙)`);
+        updateArenaControls();
+        return true;
+      }
+      return false;
+    }
+
+    function advanceToNextTurn() {
+      if (!gameState || gameState.phase !== 'ACTIVE') return;
+      const prevIdx = gameState.turnIndex;
+      const total = gameState.players.length;
+
+      for (let step = 1; step <= total; step++) {
+        const nextIdx = (prevIdx + step) % total;
+        if (nextIdx <= prevIdx) gameState.round++;
+        const candidate = gameState.players[nextIdx];
+        if (!candidate.bankrupt) {
+          gameState.turnIndex = nextIdx;
+          candidate.hasRolled = false;
+          candidate.canRollAgain = false;
+          gameState.turnSecondsLeft = 60;
+          renderAllGameUI();
+          saveReconnectSnapshot();
+          broadcastStateToGuests();
+
+          if (!candidate.isAI && candidate.playerId === userProfile.playerId) {
+            SoundFX.playNotify();
+          } else if (candidate.isAI) {
+            scheduleAITurn(matchSessionId);
+          }
+          return;
+        }
+      }
+    }
+
+    function scheduleAITurn(sessionAtStart) {
+      setTimeout(async () => {
+        if (!gameState || sessionAtStart !== matchSessionId || gameState.phase !== 'ACTIVE') return;
+        const cur = gameState.players[gameState.turnIndex];
+        if (!cur || !cur.isAI || cur.bankrupt) return;
+
+        await processGameActionAsHost(gameState.turnIndex, 'ROLL');
+        if (!gameState || sessionAtStart !== matchSessionId || gameState.phase !== 'ACTIVE') return;
+
+        setTimeout(() => {
+          if (!gameState || sessionAtStart !== matchSessionId || gameState.phase !== 'ACTIVE') return;
+          const nowCur = gameState.players[gameState.turnIndex];
+          if (!nowCur || !nowCur.isAI) return;
+          if (nowCur.canRollAgain) {
+            scheduleAITurn(sessionAtStart);
+          } else {
+            advanceToNextTurn();
+          }
+        }, 950);
+      }, 900);
+    }
+
+    /* ---------------- TILE CLICK, PROPERTY BUY/UPGRADE, CREDIT & TRADE ---------------- */
+    function onBoardTileClick(tileId) {
+      if (!gameState) return;
+      const tile = BOARD_TILES[tileId];
+      if (!tile) return;
+
+      if (tile.type === 'casino') {
+        const myIdx = getMyPlayerIndex();
+        const me = gameState.players[myIdx];
+        if (!me || me.pos !== 20) {
+          showToast('Грати в Казино · BTC можна лише коли ваша фішка стоїть на клітинці КАЗИНО · BTC!', 'warn');
+          return;
+        }
+        SoundFX.playCasino();
+        openBitcoinCasinoModal();
+        return;
+      }
+
+      if (tile.type === 'prop') {
+        openPropertyModal(tileId, false);
+      }
+    }
+
+    function openPropertyModal(tileId, canBuyNow) {
+      const tile = BOARD_TILES[tileId];
+      if (!tile || tile.type !== 'prop' || !gameState) return;
+      const myIdx = getMyPlayerIndex();
+      const me = gameState.players[myIdx];
+      const ownerIdx = gameState.owners[tileId];
+      const owner = ownerIdx !== undefined ? gameState.players[ownerIdx] : null;
+      const nicheMeta = NICHES_META[tile.niche] || { name: tile.niche, color: tile.barColor };
+
+      document.getElementById('prop-modal-title').textContent = tile.name;
+
+      let rentInfo = '';
+      if (tile.niche === 'transport') {
+        rentInfo = `
+          <div>• 1 транспортна компанія: <b>250 ₴</b></div>
+          <div>• 2 транспортні компанії: <b>500 ₴</b></div>
+          <div>• 3 транспортні компанії: <b>1 000 ₴</b></div>
+          <div>• 4 транспортні компанії: <b>2 000 ₴</b></div>
+        `;
+      } else {
+        rentInfo = `
+          <div>• Базова оренда: <b>${tile.rent.toLocaleString('uk-UA')} ₴</b></div>
+          <div>• Монополія ніші (×2): <b>${(tile.rent * 2).toLocaleString('uk-UA')} ₴</b></div>
+        `;
+      }
+
+      document.getElementById('prop-modal-body').innerHTML = `
+        <div style="display:flex; align-items:center; gap:12px; background:#EDE4D0; padding:12px; border-radius:12px; border:1.5px solid #B8A484; margin-bottom:12px;">
+          <img src="${getTileImageSrc(tile)}" onerror="handleTileLogoError(this, ${tile.id})" onload="handleTileLogoLoad(this, ${tile.id})"
+               style="width:54px; height:46px; object-fit:contain; background:#FFFFFF; border-radius:10px; padding:4px; border:1px solid #CBBBA0;" />
+          <div>
+            <div style="font-size:11px; font-weight:800; color:${nicheMeta.color};">${nicheMeta.name}</div>
+            <div style="font-weight:900; font-size:15px;">Вартість: ${tile.price.toLocaleString('uk-UA')} ₴</div>
+            <div style="font-size:11.5px; color:var(--ink-muted);">Власник: <b>${owner ? owner.name : 'Вільна на ринку'}</b></div>
+          </div>
+        </div>
+        <div style="font-size:12px; line-height:1.6;">${rentInfo}</div>
+      `;
+
+      const actionsEl = document.getElementById('prop-modal-actions');
+      let buttonsHtml = `<button class="btn-header" onclick="closeModal('modal-property')">Закрити</button>`;
+
+      if (ownerIdx === undefined && canBuyNow && me && me.pos === tileId && me.cash >= tile.price) {
+        buttonsHtml += `<button class="btn-gold" onclick="buyPropertyTile(${tileId})">Купити за ${tile.price.toLocaleString('uk-UA')} ₴</button>`;
+      } else if (ownerIdx === myIdx && tile.niche !== 'transport') {
+        const nicheTiles = BOARD_TILES.filter((t) => t.niche === tile.niche);
+        const hasMonopoly = nicheTiles.every((t) => gameState.owners[t.id] === myIdx);
+        const stars = gameState.stars[tileId] || 0;
+        const upgradeCost = Math.round(tile.price * 0.5);
+        if (hasMonopoly && stars < 3 && me && me.cash >= upgradeCost) {
+          buttonsHtml += `<button class="btn-gold" onclick="upgradePropertyTile(${tileId})">★ Філія (${upgradeCost.toLocaleString('uk-UA')} ₴)</button>`;
+        }
+      }
+
+      actionsEl.innerHTML = buttonsHtml;
+      openModal('modal-property');
+    }
+
+    function buyPropertyTile(tileId) {
+      if (!gameState) return;
+      const myIdx = getMyPlayerIndex();
+      const me = gameState.players[myIdx];
+      const tile = BOARD_TILES[tileId];
+      if (!me || !tile || gameState.owners[tileId] !== undefined || me.cash < tile.price) return;
+
+      me.cash -= tile.price;
+      gameState.owners[tileId] = myIdx;
+      SoundFX.playBuy();
+      addGameLog(`🏢 ${me.name} придбав компанію «${tile.name}» за ${tile.price.toLocaleString('uk-UA')} ₴!`);
+      closeModal('modal-property');
+      renderAllGameUI();
+      saveReconnectSnapshot();
+      broadcastStateToGuests();
+    }
+
+    function upgradePropertyTile(tileId) {
+      if (!gameState) return;
+      const myIdx = getMyPlayerIndex();
+      const me = gameState.players[myIdx];
+      const tile = BOARD_TILES[tileId];
+      const cost = Math.round(tile.price * 0.5);
+      const stars = gameState.stars[tileId] || 0;
+      if (!me || gameState.owners[tileId] !== myIdx || stars >= 3 || me.cash < cost) return;
+
+      me.cash -= cost;
+      gameState.stars[tileId] = stars + 1;
+      SoundFX.playBuy();
+      addGameLog(`⭐ ${me.name} відкрив нову філію у «${tile.name}» (Рівень ${stars + 1})!`);
+      closeModal('modal-property');
+      renderAllGameUI();
+      saveReconnectSnapshot();
+      broadcastStateToGuests();
+    }
+
+    function openCreditModal() {
+      if (!gameState) return;
+      const me = gameState.players[getMyPlayerIndex()];
+      if (!me) return;
+      document.getElementById('credit-status-box').innerHTML = me.hasCredit
+        ? `Статус: <span style="color:#DC2626;">Активний кредит (борг 3 500 ₴)</span><br>Ваш баланс: <b>${me.cash.toLocaleString('uk-UA')} ₴</b>`
+        : `Статус: <span style="color:#15803D;">Кредит доступний (+3 000 ₴)</span><br>Ваш баланс: <b>${me.cash.toLocaleString('uk-UA')} ₴</b>`;
+
+      document.getElementById('btn-take-credit').disabled = me.hasCredit;
+      document.getElementById('btn-repay-credit').disabled = !me.hasCredit || me.cash < 3500;
+      openModal('modal-credit');
+    }
+
+    let tradeTargetSlot = null;
+    function openTradeModal(targetSlot) {
+      if (!gameState) return;
+      tradeTargetSlot = targetSlot;
+      const myIdx = getMyPlayerIndex();
+      const me = gameState.players[myIdx];
+      const them = gameState.players[targetSlot];
+      if (!me || !them) return;
+
+      const myProps = BOARD_TILES.filter((t) => gameState.owners[t.id] === myIdx);
+      const theirProps = BOARD_TILES.filter((t) => gameState.owners[t.id] === targetSlot);
+
+      document.getElementById('trade-modal-title').textContent = `⇄ ОБМІН ІЗ ${them.name}`;
+      document.getElementById('trade-modal-body').innerHTML = `
+        <label class="form-label">Ваша компанія (необов'язково)</label>
+        <select id="trade-my-prop" class="form-control">
+          <option value="">— Без компанії —</option>
+          ${myProps.map((p) => `<option value="${p.id}">${p.name} (${p.price} ₴)</option>`).join('')}
+        </select>
+
+        <label class="form-label">Ваша доплата готівкою (₴)</label>
+        <input type="number" id="trade-my-cash" class="form-control" min="0" step="100" value="500" />
+
+        <label class="form-label">Компанія гравця ${escapeHtml(them.name)}</label>
+        <select id="trade-their-prop" class="form-control">
+          <option value="">— Оберіть актив —</option>
+          ${theirProps.map((p) => `<option value="${p.id}">${p.name} (${p.price} ₴)</option>`).join('')}
+        </select>
+      `;
+      openModal('modal-trade');
+    }
+
+    function submitPlayerTrade() {
+      if (!gameState || tradeTargetSlot === null) return;
+      const myIdx = getMyPlayerIndex();
+      const me = gameState.players[myIdx];
+      const them = gameState.players[tradeTargetSlot];
+      const myPropId = document.getElementById('trade-my-prop').value;
+      const theirPropId = document.getElementById('trade-their-prop').value;
+      const cashOffer = Math.max(0, parseInt(document.getElementById('trade-my-cash').value, 10) || 0);
+
+      if (!theirPropId) {
+        showToast('Оберіть компанію опонента для обміну!', 'warn');
+        return;
+      }
+      if (me.cash < cashOffer) {
+        showToast('Недостатньо готівки для доплати!', 'danger');
+        return;
+      }
+
+      const targetTile = BOARD_TILES[Number(theirPropId)];
+      const offeredTile = myPropId ? BOARD_TILES[Number(myPropId)] : null;
+      const totalValue = cashOffer + (offeredTile ? offeredTile.price : 0);
+
+      if (totalValue < targetTile.price * 0.9) {
+        addGameLog(`❌ ${them.name} відхилив пропозицію обміну за «${targetTile.name}» (замала сума).`);
+        showToast(`${them.name} відхилив угоду — запропонуйте вигідніші умови!`, 'warn');
+        closeModal('modal-trade');
+        return;
+      }
+
+      me.cash -= cashOffer;
+      them.cash += cashOffer;
+      gameState.owners[targetTile.id] = myIdx;
+      if (offeredTile) {
+        gameState.owners[offeredTile.id] = tradeTargetSlot;
+      }
+
+      SoundFX.playBuy();
+      addGameLog(`🤝 Угода відбулася! ${me.name} отримав «${targetTile.name}» від ${them.name}.`);
+      closeModal('modal-trade');
+      renderAllGameUI();
+      saveReconnectSnapshot();
+      broadcastStateToGuests();
+    }
+
+    /* =========================================================================
+       7. CASINO · BITCOIN TRADING TERMINAL (ROUND SUM UP/DOWN ON TILE #20)
+       ========================================================================= */
+    const BtcCasino = {
+      prices: [96120, 96180, 96150, 96240, 96310, 96280, 96390, 96450, 96410, 96490, 96530, 96480, 96560, 96610, 96580, 96640],
+      activeTrade: false,
+      idleTimer: null,
+      tradeTimer: null
+    };
+
+    function openBitcoinCasinoModal() {
+      if (!gameState) return;
+      const me = gameState.players[getMyPlayerIndex()];
+      if (!me || me.pos !== 20) {
+        showToast('Термінал BTC відкривається тільки при потраплянні на клітинку КАЗИНО · BTC!', 'warn');
+        return;
+      }
+
+      BtcCasino.activeTrade = false;
+      document.getElementById('btn-btc-long').disabled = false;
+      document.getElementById('btn-btc-short').disabled = false;
+      document.getElementById('btn-close-btc').disabled = false;
+      document.getElementById('btc-hud-left').textContent = 'Вхід: очікування ордера';
+      document.getElementById('btc-hud-right').textContent = `Ваш баланс: ${me.cash.toLocaleString('uk-UA')} ₴`;
+
+      const defaultStake = Math.min(1000, Math.floor(me.cash / 100) * 100);
+      document.getElementById('btc-stake-input').value = Math.max(100, defaultStake);
+      updateBtcPotentialPayout();
+
+      openModal('modal-btc-casino');
+      drawBtcChart(null);
+
+      if (BtcCasino.idleTimer) clearInterval(BtcCasino.idleTimer);
+      BtcCasino.idleTimer = setInterval(() => {
+        if (BtcCasino.activeTrade) return;
+        const last = BtcCasino.prices[BtcCasino.prices.length - 1];
+        const next = Math.round(last + (Math.random() - 0.49) * 140);
+        BtcCasino.prices.push(next);
+        if (BtcCasino.prices.length > 34) BtcCasino.prices.shift();
+        updateBtcTickerHeader(next, BtcCasino.prices[0]);
+        drawBtcChart(null);
+      }, 650);
+    }
+
+    function closeBitcoinCasinoModal() {
+      if (BtcCasino.activeTrade) return;
+      if (BtcCasino.idleTimer) clearInterval(BtcCasino.idleTimer);
+      if (BtcCasino.tradeTimer) clearInterval(BtcCasino.tradeTimer);
+      closeModal('modal-btc-casino');
+    }
+
+    function setBtcStakePreset(amount) {
+      if (BtcCasino.activeTrade || !gameState) return;
+      const me = gameState.players[getMyPlayerIndex()];
+      const maxRound = Math.floor((me ? me.cash : 0) / 100) * 100;
+      const val = Math.min(amount, maxRound);
+      document.getElementById('btc-stake-input').value = Math.max(100, val);
+      updateBtcPotentialPayout();
+    }
+
+    function setBtcStakeMax() {
+      if (BtcCasino.activeTrade || !gameState) return;
+      const me = gameState.players[getMyPlayerIndex()];
+      const maxRound = Math.floor((me ? me.cash : 0) / 100) * 100;
+      document.getElementById('btc-stake-input').value = Math.max(100, maxRound);
+      updateBtcPotentialPayout();
+    }
+
+    function updateBtcPotentialPayout() {
+      const raw = Number(document.getElementById('btc-stake-input').value) || 0;
+      const payout = Math.round(raw * 1.95);
+      document.getElementById('btc-potential-payout').textContent = `${payout.toLocaleString('uk-UA')} ₴`;
+    }
+
+    function updateBtcTickerHeader(current, baseline) {
+      document.getElementById('btc-live-price').textContent = `$${current.toLocaleString('en-US')}`;
+      const pct = (((current - baseline) / baseline) * 100).toFixed(2);
+      const badge = document.getElementById('btc-live-delta');
+      badge.textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+      badge.classList.toggle('down', pct < 0);
+    }
+
+    function startBitcoinTrade(direction) {
+      if (BtcCasino.activeTrade || !gameState) return;
+      const myIdx = getMyPlayerIndex();
+      const me = gameState.players[myIdx];
+      if (!me) return;
+
+      const stake = Number(document.getElementById('btc-stake-input').value);
+      if (!Number.isInteger(stake) || stake < 100 || stake % 100 !== 0) {
+        showToast('Введіть круглу суму ставки, кратну 100 ₴ (напр. 500, 1000, 2000)!', 'warn');
+        return;
+      }
+      if (me.cash < stake) {
+        showToast('Недостатньо коштів на балансі для цієї ставки!', 'danger');
+        return;
+      }
+
+      me.cash -= stake;
+      renderPlayerSlots();
+      BtcCasino.activeTrade = true;
+
+      document.getElementById('btn-btc-long').disabled = true;
+      document.getElementById('btn-btc-short').disabled = true;
+      document.getElementById('btn-close-btc').disabled = true;
+
+      const entryPrice = BtcCasino.prices[BtcCasino.prices.length - 1];
+      document.getElementById('btc-hud-left').textContent =
+        `Ордер ${direction === 'UP' ? '📈 ВГОРУ' : '📉 ВНИЗ'} · Вхід: $${entryPrice.toLocaleString('en-US')}`;
+      document.getElementById('btc-hud-right').textContent = `Ставка: ${stake.toLocaleString('uk-UA')} ₴`;
+
+      let ticks = 0;
+      const totalTicks = 16;
+
+      BtcCasino.tradeTimer = setInterval(() => {
+        ticks++;
+        const prev = BtcCasino.prices[BtcCasino.prices.length - 1];
+        const move = Math.round((Math.random() - 0.49) * 230);
+        const next = Math.max(50000, prev + (move === 0 ? 35 : move));
+        BtcCasino.prices.push(next);
+        if (BtcCasino.prices.length > 34) BtcCasino.prices.shift();
+
+        updateBtcTickerHeader(next, entryPrice);
+        drawBtcChart(entryPrice);
+
+        if (ticks >= totalTicks) {
+          clearInterval(BtcCasino.tradeTimer);
+          BtcCasino.activeTrade = false;
+          document.getElementById('btn-close-btc').disabled = false;
+
+          const won = direction === 'UP' ? next > entryPrice : next < entryPrice;
+          if (won) {
+            const winAmount = Math.round(stake * 1.95);
+            me.cash += winAmount;
+            SoundFX.playCoin();
+            addGameLog(`📈 КАЗИНО BTC: ${me.name} вгадав рух курсу ($${entryPrice} → $${next}) і отримав +${winAmount.toLocaleString('uk-UA')} ₴!`);
+            showToast(`Успішна угода BTC! Виплата +${winAmount.toLocaleString('uk-UA')} ₴`);
+          } else {
+            SoundFX.playTax();
+            addGameLog(`📉 КАЗИНО BTC: ${me.name} не вгадав напрямок ($${entryPrice} → $${next}), ставка ${stake.toLocaleString('uk-UA')} ₴ згоріла.`);
+            showToast(`Курс пішов проти прогнозу (-${stake.toLocaleString('uk-UA')} ₴)`, 'danger');
+          }
+
+          document.getElementById('btc-hud-right').textContent = `Ваш баланс: ${me.cash.toLocaleString('uk-UA')} ₴`;
+          checkPlayerBankruptcy(myIdx);
+          renderAllGameUI();
+          saveReconnectSnapshot();
+          broadcastStateToGuests();
+        }
+      }, 280);
+    }
+
+    function drawBtcChart(entryPrice) {
+      const canvas = document.getElementById('btc-chart-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const pts = BtcCasino.prices;
+      if (pts.length < 2) return;
+      const minP = Math.min(...pts, entryPrice || Infinity) - 80;
+      const maxP = Math.max(...pts, entryPrice || -Infinity) + 80;
+      const span = Math.max(1, maxP - minP);
+
+      const getY = (val) => h - ((val - minP) / span) * (h - 24) - 12;
+
+      if (entryPrice) {
+        const ey = getY(entryPrice);
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, ey);
+        ctx.lineTo(w, ey);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const lastVal = pts[pts.length - 1];
+      const isUp = entryPrice ? lastVal >= entryPrice : lastVal >= pts[0];
+      const lineColor = isUp ? '#22C55E' : '#EF4444';
+
+      ctx.beginPath();
+      pts.forEach((val, idx) => {
+        const x = (idx / (pts.length - 1)) * (w - 16) + 8;
+        const y = getY(val);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const lastX = w - 8;
+      const lastY = getY(lastVal);
+      ctx.fillStyle = lineColor;
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* =========================================================================
+       8. INITIALIZATION & GLOBAL UI CLICK LISTENER
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      SnowfallEffect.init();
+      renderLobbyHeader();
+      renderQuests();
+      renderLobbyChatAndRooms();
+      checkReconnectBanner();
+
+      document.addEventListener('pointerdown', (e) => {
+        SoundFX.preloadAll();
+        const btn = e.target.closest('button');
+        if (btn && !btn.disabled && btn.id !== 'btn-sfx-lobby' && btn.id !== 'btn-sfx-game') {
+          SoundFX.playClick();
+        }
+      });
+
+      const btcInput = document.getElementById('btc-stake-input');
+      if (btcInput) {
+        btcInput.addEventListener('input', updateBtcPotentialPayout);
+      }
+
+      const boardWrapper = document.getElementById('board-wrapper');
+      if (boardWrapper && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (gameState) updateTokensPosition(false);
+        });
+        ro.observe(boardWrapper);
+      }
+
+      window.addEventListener('resize', () => {
+        if (gameState) updateTokensPosition(false);
+      });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          if (gameState) updateTokensPosition(false);
+        }, 120);
+      });
+    });
+  </script>
+</body>
+</html>
